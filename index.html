@@ -272,6 +272,9 @@ svg .rvnt{fill:var(--tapeink);font:700 10.5px Barlow,sans-serif;stroke:none}
 svg .rvrope{fill:none;stroke:var(--red);stroke-width:1.8;stroke-dasharray:5 3}
 svg .rvar{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 svg .rvgh{fill:none;stroke:var(--mut);stroke-width:.8;stroke-dasharray:3 2}
+svg .rvbt{fill:color-mix(in srgb,var(--post) 55%,var(--bg));stroke:var(--ink);stroke-width:.5}
+svg .rvsh{fill:none;stroke:var(--tape);stroke-width:2.6;stroke-dasharray:3 2.5;stroke-linecap:round}
+svg .rvwr{fill:color-mix(in srgb,var(--ink) 30%,var(--bg));stroke:var(--mut);stroke-width:.9}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
 .acts .pdfb{background:var(--tapeink);color:var(--tape);border-color:var(--tapeink)}
 .acts .pdfb:hover{background:#fff;color:var(--tapeink)}
@@ -2566,9 +2569,13 @@ function roofFigs(R, c) {
   const P = T.roofPiles.map(q => ({ at: q.at, layers: q.list.map(it => ({ it, l: it.dims[0], w: it.dims[1], h: it.dims[2], frame: it.type === 'frame' })) }));
   const gx = [Math.min(...P.map(q => q.at.x)), Math.max(...P.map(q => q.at.x + q.at.w))], gy = [Math.min(...P.map(q => q.at.y)), Math.max(...P.map(q => q.at.y + q.at.h))];
   P.forEach(q => { q.dx = P.length > 1 ? q.at.x + q.at.w / 2 - (gx[0] + gx[1]) / 2 : 0; q.dy = P.length > 1 ? q.at.y + q.at.h / 2 - (gy[0] + gy[1]) / 2 : 0; });
-  const P0 = P[0], many = P.some(q => q.layers.length > 1), name = L => lc1(L.it.name);
+  const P0 = P[0], many = P.some(q => q.layers.length > 1), name = L => lc1(L.it.name), nS = 2 * P.length;
   const kg = Math.max(...R.trips.map(t => t.roofKg || 0));
-  const strap = Math.max(2.5, Math.ceil(Math.max(...T.roofPiles.map(q => (q.at.h + 2 * q.h + 900) / 1000)) * 2) / 2);
+  // two passes over the load, a turn round the bar each side, and a tail
+  const strapM = Math.max(3, Math.ceil(Math.max(...T.roofPiles.map(q => (2 * (q.at.h + 2 * q.h) + 1300) / 1000)) * 2) / 2);
+  const strap = d => `<path d="${d}" class="rvsl rvso"/><path d="${d}" class="rvsl rvsi"/>`;
+  const hid = d => `<path d="${d}" class="rvsh"/>`;
+  const pth = pts => 'M' + pts.map(p => `${n1(p[0])} ${n1(p[1])}`).join('L');
   const figs = [];
 
   // 1 pads on the bars
@@ -2580,7 +2587,6 @@ function roofFigs(R, c) {
   // 2 the stack from above
   const lines = P0.layers.map((L, i) => `${P0.layers.length > 1 ? (i ? 'on top: ' : 'bottom: ') : ''}${name(L)}, ${cm(L.w)} cm`);
   if (P.length > 1) lines.push(`and ${P.length - 1} more ${P.length > 2 ? 'stacks' : 'stack'} beside it, the same way`);
-  const H2 = 168 + lines.length * 17;
   s = '<path d="M44 39H262Q295 39 295 72V118Q295 151 262 151H44Q25 151 25 132V58Q25 39 44 39Z" class="rvb"/>';
   s += '<path d="M190 46Q206 44 222 48V142Q206 146 190 144Z" class="rvw"/><path d="M50 46Q42 47 36 50V140Q42 143 50 144Z" class="rvw"/>';
   s += '<path d="M214 39L220 30L231 30L227 39Z" class="rvb"/><path d="M214 151L220 160L231 160L227 151Z" class="rvb"/>';
@@ -2590,69 +2596,105 @@ function roofFigs(R, c) {
   P0.layers.forEach((L, i) => { const l = L.l * RVK, w = L.w * RVK; s += rvBadge(RVC + P0.dx * RVK - l / 2 + 24 + i * 26, 95 + P0.dy * RVK + (i ? -w / 2 + 1.7 : w / 2 - 1.7), i + 1); });
   s += rvFront(306, 18);
   lines.forEach((t, i) => { s += (i < P0.layers.length ? rvBadge(32, 172 + i * 17, i + 1) : '') + rvT(46, 176.5 + i * 17, t, 'lbl'); });
-  figs.push({ cap: P0.layers.length > 1 ? 'Biggest piece at the bottom, centred on the roof and square to the car.' : 'Centred on the roof and square to the car.', svg: rvSvg(320, H2, s, 'The roof from above with the load on both bars') });
+  figs.push({ cap: P0.layers.length > 1 ? 'Biggest piece at the bottom, centred on the roof and square to the car.' : 'Centred on the roof and square to the car.', svg: rvSvg(320, 168 + lines.length * 17, s, 'The roof from above with the load on both bars') });
 
-  // 3 tie the stack together
+  // 3 tape the stack together (this does not hold it to the car)
   if (many) {
     const L0 = Math.max(...P0.layers.map(L => L.l)), k3 = 250 / L0, x0 = 35;
     let y = 122;
     s = '';
     P0.layers.forEach((L, i) => {
-      const w = L.l * k3, th = Math.max(11, L.h * k3 * 1.25), xa = x0 + (250 - w) / 2;
+      const w = L.l * k3, th = Math.max(11, L.h * k3 * 1.25);
       y -= th;
-      s += rvR(xa, y, w, th, i % 2 ? 'rvl2' : 'rvl1', 1.5) + rvBadge(20, y + th / 2, i + 1);
+      s += rvR(x0 + (250 - w) / 2, y, w, th, i % 2 ? 'rvl2' : 'rvl1', 1.5) + rvBadge(20, y + th / 2, i + 1);
     });
     const top = y;
-    [0.12, 0.88].forEach(f => { s += rvR(x0 + 250 * f - 4, top - 5, 8, 122 - top + 10, 'rvs', 1.5); });
-    s += rvT(160, top - 34, 'a strap or stretch wrap round both ends', 'lbl', 'middle');
+    [0.12, 0.88].forEach(f => { s += rvR(x0 + 250 * f - 5, top - 4, 10, 122 - top + 8, 'rvwr', 2); });
+    s += rvT(160, top - 34, 'tape or stretch wrap round both ends', 'lbl', 'middle');
     s += rvArrow(118, top - 27, x0 + 250 * 0.12 + 6, top - 7, 'rvar') + rvArrow(202, top - 27, x0 + 250 * 0.88 - 6, top - 7, 'rvar');
-    figs.push({ cap: 'Tie the pieces together at both ends first, so they can’t slide over each other.', svg: rvSvg(320, 140, s, 'The stack from the side, tied together at both ends') });
+    figs.push({ cap: 'Tape or stretch-wrap the pieces together at both ends. This only stops them sliding over each other: it doesn’t hold them to the car.', svg: rvSvg(320, 140, s, 'The stack from the side, taped together at both ends') });
   }
 
-  // 4 a strap at each bar
+  // 4 where the straps go: one round each bar
   s = rvCarSide() + rvBarsSide(true);
   const st = rvStackSide(P, 60.6);
   s += st.s;
-  RVX.forEach(x => { s += rvR(x - 2.4, st.top - 2, 4.8, 70.8 - st.top, 'rvs', 1) + rvR(x + 2.6, (st.top + 60.6) / 2 - 3.5, 5, 7, 'rvk', 1); });
-  s += rvT(119, 26, `${pl(2 * P.length, 'strap')}, ${strap} m or longer`, 'lbl', 'middle');
-  s += rvArrow(104, 32, RVX[0] + 1, st.top - 4, 'rvar') + rvArrow(134, 32, RVX[1] - 1, st.top - 4, 'rvar');
+  RVX.forEach(x => { s += rvR(x - 2.4, st.top - 2.5, 4.8, 63 - st.top + 2.5, 'rvs', 1) + strap(`M${x - 10.5} 66.2Q${x - 10.5} 61 ${x - 5.5} 61H${x + 5.5}Q${x + 10.5} 61 ${x + 10.5} 66.2Q${x + 10.5} 71.6 ${x + 5.5} 71.6H${x - 5.5}Q${x - 10.5} 71.6 ${x - 10.5} 66.2Z`); });
+  s += rvT(119, 24, `${pl(nS, 'strap')}, one at each bar`, 'lbl', 'middle');
+  s += rvArrow(104, 30, RVX[0] + 1, st.top - 5, 'rvar') + rvArrow(134, 30, RVX[1] - 1, st.top - 5, 'rvar');
+  s += rvT(242, 52, 'round the bar', 'lbl', 'middle') + rvArrow(216, 56, RVX[1] + 12, 64, 'rvar');
   s += rvFront(306, 16);
-  figs.push({ cap: 'One cam-buckle strap at each bar.', svg: rvSvg(320, 190, s, 'Side view: one strap at each roof bar') });
+  figs.push({ cap: `What holds the wood to the car: ${nS === 2 ? 'two straps' : `${nS} straps`}, one at each bar. Each one goes right round the bar, not just round the wood.`, svg: rvSvg(320, 190, s, 'Side view: one strap at each roof bar, looped round the bar') });
 
-  // 5 how each strap goes round, looking at one bar from the front of the car
-  const K = Math.min(0.2, 200 / Math.max(1100, ...P.map(q => Math.abs(q.dy) * 2 + q.layers[0].w))), cx = 160, pads = 131, Ls = P.map(q => ({ q, x: cx + q.dy * K }));
-  s = rvT(14, 18, 'One bar, seen from the front of the car', 'lbm');
-  s += '<path d="M8 214L12 196Q18 182 44 180Q160 168 276 180Q302 182 308 196L312 214Z" class="rvb"/><path d="M40 214L46 196Q160 184 274 196L280 214Z" class="rvw"/>';
-  s += rvR(28, 170, 22, 10, 'rvr', 2) + rvR(270, 170, 22, 10, 'rvr', 2);
-  s += '<path d="M33 170L36 142L44 142L47 170Z" class="rvbar"/><path d="M273 170L276 142L284 142L287 170Z" class="rvbar"/>';
-  s += rvR(24, 134, 272, 8, 'rvbar', 3);
-  let lo = 999, hi = 0, topF = pads;
-  const tops = [];
-  Ls.forEach(({ q, x }) => {
-    let y = pads;
-    const ws = q.layers.map(L => L.w * K);
-    s += rvR(x - ws[0] / 2 - 6, pads, ws[0] + 12, 3, 'rvpad', 1);
-    q.layers.forEach((L, i) => {
-      const w = ws[i], th = Math.max(9, L.h * K), e = Math.min(9, w / 4);
+  // 5 close up: the strap goes round the bar like a ring
+  s = rvR(-4, 40, 328, 15, P0.layers.length > 1 ? 'rvl2' : 'rvl1') + (P0.layers.length > 1 ? rvR(-4, 55, 328, 15, 'rvl1') : '');
+  const wb = P0.layers.length > 1 ? 70 : 55;
+  s += '<path d="M-4 194L-4 170Q160 158 324 170L324 194Z" class="rvb"/>' + rvR(100, 150, 120, 10, 'rvr', 3);
+  s += `<path d="M138 ${wb + 39}L132 150L188 150L182 ${wb + 39}Z" class="rvbar"/>`;
+  s += rvR(112, wb, 96, 5, 'rvpad', 1.5) + rvR(124, wb + 5, 72, 34, 'rvbar', 9);
+  s += strap(`M${148} 24V${wb - 4}`) + strap(`M${172} 24V${wb - 4}`);
+  s += strap(`M148 ${wb - 4}H134Q114 ${wb - 4} 114 ${wb + 16}V${wb + 28}Q114 ${wb + 50} 134 ${wb + 50}H186Q206 ${wb + 50} 206 ${wb + 28}V${wb + 16}Q206 ${wb - 4} 186 ${wb - 4}H172`);
+  s += rvT(160, 16, 'up and over the load', 'lbm', 'middle');
+  s += rvT(10, wb + 58, 'the strap goes', 'lbl') + rvT(10, wb + 72, 'right round it', 'lbl') + rvArrow(70, wb + 50, 112, wb + 40, 'rvar');
+  s += rvT(312, wb + 58, 'roof bar,', 'lbm', 'end') + rvT(312, wb + 71, 'seen end-on', 'lbm', 'end') + rvArrow(262, wb + 50, 199, wb + 28, 'rvar');
+  s += rvT(18, 34, 'the wood', 'lbm');
+  figs.push({ cap: 'Close up at one bar: the strap goes right round the bar, like a ring. The bar is inside the loop, so pulling the strap tight pulls the wood down onto the bar.', svg: rvSvg(320, 194, s, 'Close up: the strap looped right round the roof bar') });
+
+  // 6 to 8 putting one strap on, seen from the front of the car; you stand on the left
+  const KF = 0.17, cf = 160;
+  const scene = () => {
+    let b = '<path d="M6 224L10 204Q16 190 42 189Q160 178 278 189Q304 190 310 204L314 224Z" class="rvb"/><path d="M40 224L46 208Q160 197 274 208L280 224Z" class="rvw"/>';
+    b += rvR(24, 180, 26, 9, 'rvr', 2) + rvR(270, 180, 26, 9, 'rvr', 2);
+    b += '<path d="M30 180L33 150L43 150L46 180Z" class="rvbar"/><path d="M274 180L277 150L287 150L290 180Z" class="rvbar"/>';
+    b += '<path d="M20 140L26 134L306 134L300 140Z" class="rvbt"/>' + rvR(20, 140, 280, 10, 'rvbar', 1.5);
+    const ws = P0.layers.map(L => L.w * KF), lay = [];
+    b += rvR(cf - ws[0] / 2 - 8, 131, ws[0] + 16, 3.5, 'rvpad', 1);
+    let y = 131;
+    P0.layers.forEach((L, i) => {
+      const w = ws[i], th = Math.max(11, L.h * KF), e = Math.min(9, w / 4);
       y -= th;
-      s += rvR(x - w / 2, y, w, th, i % 2 ? 'rvl2' : 'rvl1', 1);
-      if (L.frame) s += rvR(x - w / 2, y, e, th, 'rvl3') + rvR(x + w / 2 - e, y, e, th, 'rvl3');
-      tops.push([x - w / 2, x + w / 2, y]);
+      b += rvR(cf - w / 2, y, w, th, i % 2 ? 'rvl2' : 'rvl1', 1);
+      if (L.frame) b += rvR(cf - w / 2, y, e, th, 'rvl3') + rvR(cf + w / 2 - e, y, e, th, 'rvl3');
+      lay.push({ x0: cf - w / 2, x1: cf + w / 2, y });
     });
-    lo = Math.min(lo, x - ws[0] / 2); hi = Math.max(hi, x + ws[0] / 2); topF = Math.min(topF, y);
-  });
-  const g = 2.6, tw = tops.find(e => e[2] === topF), ys = Math.min(pads - 8, topF + 15);
-  const loop = `M${n1(tw[0] - g)} ${n1(topF - g)}L${n1(tw[1] + g)} ${n1(topF - g)}L${n1(hi + g)} ${n1(ys)}L${n1(hi + g)} 146.5L${n1(lo - g)} 146.5L${n1(lo - g)} ${n1(ys)}Z`;
-  s += `<path d="${loop}" class="rvsl rvso"/><path d="${loop}" class="rvsl rvsi"/>`;
-  const by = (ys + pads) / 2 + 1;
-  s += rvR(hi + g - 6, by - 7, 12, 14, 'rvk', 2) + rvL(hi + g - 3, by - 3, hi + g + 3, by - 3, 'rvld');
-  s += rvT(cx, topF - 12, 'over the load', 'lbl', 'middle');
-  s += rvT(cx, 168, 'under the bar', 'lbl', 'middle') + rvArrow(cx, 156, cx, 151, 'rvar');
-  s += rvT(306, by - 34, 'buckle', 'lbl', 'end') + rvArrow(292, by - 28, hi + g + 7, by - 6, 'rvar');
-  s += rvT(18, 128, 'foot', 'lbm') + rvArrow(28, 133, 37, 150, 'rvar');
-  figs.push({ cap: 'Each strap goes over the load and under the bar, between the bar’s feet. Buckle at the side: pull it tight by hand, then tie off the loose end.', svg: rvSvg(320, 214, s, 'One roof bar seen from the front, with the strap looped over the load and under the bar') });
+    const t = lay[lay.length - 1];
+    return { b, L: lay[0].x0, R: lay[0].x1, tL: t.x0, tR: t.x1, top: t.y, yb: lay[0].y };
+  };
+  let F = scene();
+  const aL = F.L - 8, aR = F.R + 8, bR = F.R + 15, bL = F.L - 15, cL = F.L - 21;
+  const pass1 = [[F.tL - 3, F.top - 3], [F.tR + 3, F.top - 3], [aR, F.yb + 2]];
+  const pass2 = [[bR, 133], [bR, F.yb + 2], [F.tR + 9, F.top - 9], [F.tL - 9, F.top - 9], [bL, F.yb + 2]];
+  const buckle = (x, y) => rvR(x - 6, y, 12, 13, 'rvk', 2) + rvL(x - 3, y + 4, x + 3, y + 4, 'rvld');
+  // 6 throw it over
+  s = F.b + strap(pth([[aL, 172], [aL, F.yb + 2], ...pass1, [aR, 172]])) + buckle(aL, 160);
+  s += `<path d="M${n1(F.tL - 4)} ${n1(F.top - 22)}Q${cf} ${n1(F.top - 54)} ${n1(F.tR + 4)} ${n1(F.top - 22)}" class="rvar"/>` + rvArrow(F.tR - 6, F.top - 31, F.tR + 4, F.top - 22, 'rvar');
+  s += rvT(cf, F.top - 46, 'over the top', 'lbl', 'middle');
+  s += rvT(16, 92, 'buckle end,', 'lbl') + rvT(16, 106, 'your side', 'lbl') + rvArrow(44, 112, aL - 7, 158, 'rvar');
+  s += rvT(16, 18, 'One bar, seen from the front. You stand on the left.', 'lbm');
+  figs.push({ cap: 'Throw the strap over the load. Keep the buckle end on your side.', svg: rvSvg(320, 224, s, 'Front view: the strap thrown over the load at one bar') });
+  // 7 far side: once round the bar, then back over
+  F = scene();
+  s = F.b + hid(pth([[aR + 5, 152], [bR, 134]]));
+  s += strap(pth([[aL, 172], [aL, F.yb + 2], ...pass1, [aR, 151], [aR + 5, 152.5]])) + buckle(aL, 160);
+  s += strap(pth([...pass2, [bL, 172]]));
+  s += `<path d="M${n1(aR - 3)} 157Q${n1(aR + 4)} 171 ${n1(bR + 6)} 158" class="rvar"/>` + rvArrow(bR + 6, 160, bR + 6, 148, 'rvar');
+  s += rvT(306, 92, 'once round', 'lbl', 'end') + rvT(306, 106, 'the bar', 'lbl', 'end') + rvArrow(288, 111, bR + 8, 136, 'rvar');
+  s += rvT(cf, F.top - 18, 'back over the top', 'lbl', 'middle');
+  figs.push({ cap: 'Far side: take the end once round the bar, between the load and the bar’s foot, then throw it back over the top.', svg: rvSvg(320, 224, s, 'Front view: the strap taken round the bar on the far side and back over the load') });
+  // 8 your side: round the bar, up into the buckle, pull tight
+  F = scene();
+  const by = F.yb + 1;
+  s = F.b + hid(pth([[aR + 5, 152], [bR, 134]])) + hid(pth([[bL - 5, 152], [cL, 134]]));
+  s += strap(pth([[aL, by + 6], ...pass1, [aR, 151], [aR + 5, 152.5]]));
+  s += strap(pth([...pass2, [bL, 151], [bL - 5, 152.5]]));
+  s += strap(pth([[cL, 133], [cL, by + 13], [aL - 3, by + 12]]));
+  s += strap(pth([[aL + 4, by + 12], [aL + 9, 176]])) + buckle(aL, by);
+  s += rvArrow(aL + 9, 170, aL + 11, 186, 'rvar');
+  s += rvT(12, 58, 'round the bar,', 'lbl') + rvT(12, 72, 'up into the buckle', 'lbl') + rvArrow(30, 78, cL - 3, 140, 'rvar');
+  s += rvT(cf, 218, 'pull the end tight, then tie it off', 'lbl', 'middle');
+  figs.push({ cap: 'Your side: round the bar the same way, up into the buckle. Pull the end tight by hand and tie it off round the bar.', svg: rvSvg(320, 224, s, 'Front view: the strap taken round the bar on your side and into the buckle') });
 
-  // 6 push test
+  // 9 push test
   const kf = 0.075, wq = P0.layers.map(L => L.w * kf);
   let car = '<path d="M90 160L92 121Q94 112 104 110L216 110Q226 112 228 121L230 160Q230 166 224 166L96 166Q90 166 90 160Z" class="rvb"/>';
   car += '<path d="M104 110L112 78Q114 71 122 71L198 71Q206 71 208 78L216 110Z" class="rvb"/><path d="M110 106L116 80Q118 75 124 75L196 75Q202 75 204 80L210 106Z" class="rvw"/>';
@@ -2668,17 +2710,17 @@ function roofFigs(R, c) {
   s += '<path d="M74 70Q66 84 70 100" class="rvar"/>' + rvArrow(70.6, 94, 70, 101, 'rvar');
   figs.push({ cap: 'Push the load sideways: the whole car should rock with it. If the load slides on the bars, tighten again.', svg: rvSvg(320, 190, s, 'Front view: pushing the load rocks the whole car') });
 
-  // 7 long loads only: ropes front and back
+  // 10 long loads only: ropes front and back
   s = rvCarSide() + rvBarsSide(true);
   s += rvR(RVC - 98, 54.4, 196, 6.2, 'rvl1', 1);
-  RVX.forEach(x => { s += rvR(x - 2.2, 52.4, 4.4, 18, 'rvs', 1); });
+  RVX.forEach(x => { s += rvR(x - 2.2, 52.4, 4.4, 11.6, 'rvs', 1) + strap(`M${x - 9.5} 66.2Q${x - 9.5} 62 ${x - 5} 62H${x + 5}Q${x + 9.5} 62 ${x + 9.5} 66.2Q${x + 9.5} 70.8 ${x + 5} 70.8H${x - 5}Q${x - 9.5} 70.8 ${x - 9.5} 66.2Z`); });
   s += `<path d="M${RVC + 96} 58Q${RVC + 140} 96 289 148" class="rvrope"/><path d="M${RVC - 96} 58Q${RVC - 106} 100 29 148" class="rvrope"/>`;
   s += rvT(RVC, 40, 'a load past the windscreen', 'lbl', 'middle') + rvT(306, 38, 'rope to a strong', 'lbm', 'end') + rvT(306, 51, 'point underneath', 'lbm', 'end');
   s += rvFront(306, 16);
   figs.push({ cap: 'Only if something reaches past the windscreen: a rope from each end to a strong point under the front and the back.', svg: rvSvg(320, 190, s, 'Side view: a long load roped to the front and the back of the car') });
 
   return {
-    head: `You need ${pl(2 * P.length, 'cam-buckle strap')} at least ${strap} m long and something soft for the bars. Roof load ${Math.round(kg)} of ${c.rkg} kg; the limit usually includes the bars.`,
+    head: `What holds the wood to the car is ${nS === 2 ? 'two cam-buckle straps' : `${nS} cam-buckle straps`}, one at each roof bar, each going right round the bar (pictures 4 to 8). Get straps at least ${strapM} m long. Roof load ${Math.round(kg)} of ${c.rkg} kg; the limit usually includes the bars.`,
     figs,
     donts: ['No bungee cords to hold it down: they stretch and let the load lift.', 'Ratchet strap? Stop as soon as it is snug, or it can crack a frame or bend a bar.', 'Drive gently, keep off the motorway, and re-tighten after the first few kilometres.'],
   };
