@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Storage Room Shelving</title>
+<script>try{var t=localStorage.getItem('lshelf-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -240,6 +241,20 @@ tr.nofit td{color:var(--red)}
 .tripl{margin:6px 0 10px;padding-left:20px}
 .tripl li{margin-bottom:3px}
 .tripsv svg{display:block;max-width:100%;height:auto}
+.roofh{margin-top:20px}
+.roofh .hint{margin:2px 0 0}
+.roofh ul{margin:10px 0 0;padding-left:20px}
+.roofh li{margin:7px 0}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
+.acts .pdfb{background:var(--tapeink);color:var(--tape);border-color:var(--tapeink)}
+.acts .pdfb:hover{background:#fff;color:var(--tapeink)}
+.acts .pdfb:disabled,.secnav .navb:disabled{opacity:.65;cursor:progress}
+.thm{background:transparent;border-color:color-mix(in srgb,var(--tapeink) 40%,transparent)}
+.thm button{color:var(--tapeink)}
+.thm button[aria-checked=true]{background:var(--tapeink);color:var(--tape)}
+.pdfmsg{font-size:15px;font-weight:500;color:var(--tapeink)}
+.secnav .navb{flex:none;margin-left:auto;font:600 15px Barlow,sans-serif;padding:8px 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);min-height:40px;cursor:pointer}
+.secnav .navb:hover{background:var(--bg);color:var(--ink)}
 .tripn{margin:6px 0 12px;padding-left:12px;font-size:13px;line-height:1.45;color:var(--mut)}
 .warnp{color:var(--red);font-weight:500;margin-top:14px}
 svg .carb{fill:var(--bg);stroke:var(--ink);stroke-width:1.4}
@@ -269,11 +284,16 @@ svg .cpl{stroke:none}
     <div>
       <h1 id="h-title">Storage room L-shelves</h1>
       <p class="sub" id="h-sub">Freestanding, nothing fixed to the walls: 60 cm shelves across the back, 40 cm down the left side, 80 cm walkway on the right. Room 125 × 200 × 220 cm.</p>
+      <div class="acts">
+        <button class="btn pdfb" id="pdf" type="button">Download the plan as PDF</button>
+        <div class="seg thm" id="seg-theme" role="radiogroup" aria-label="Colour theme"><button role="radio" data-v="auto" type="button">Auto</button><button role="radio" data-v="light" type="button">Light</button><button role="radio" data-v="dark" type="button">Dark</button></div>
+        <span class="pdfmsg" id="pdf-msg" aria-live="polite"></span>
+      </div>
     </div>
     <div class="figs" id="figs"></div>
   </div>
 </header>
-<nav class="secnav" aria-label="Sections"><a href="#plan3d">3D planner</a><a href="#why">Why this layout</a><a href="#drawings">Drawings</a><a href="#cutlist">Cut list</a><a href="#build">How to build</a><a href="#screws">Screws</a><a href="#car">By car</a></nav>
+<nav class="secnav" aria-label="Sections"><a href="#plan3d">3D planner</a><a href="#why">Why this layout</a><a href="#drawings">Drawings</a><a href="#cutlist">Cut list</a><a href="#build">How to build</a><a href="#screws">Screws</a><a href="#car">By car</a><button class="navb" id="pdf2" type="button">Download PDF</button></nav>
 
 <main>
 <div class="band app" id="plan3d">
@@ -476,6 +496,7 @@ svg .cpl{stroke:none}
         <h3>What fits where</h3>
         <div class="scroll"><table><thead><tr><th>Piece</th><th class="n">Qty</th><th class="n">Size, cm</th><th class="n">Each, kg</th><th>Goes</th></tr></thead><tbody id="tb-car"></tbody></table></div>
         <div id="trips"></div>
+        <div class="card roofh" id="roofhelp" hidden></div>
       </div>
     </div>
   </div>
@@ -1492,6 +1513,39 @@ function View3D() {
     renderer.render(scene, camera);
     lr.render(scene, camera);
   }
+  // render one still at a fixed size, for the PDF; puts everything back afterwards
+  function snapshot(o) {
+    const W = o.w || 1500, H = o.h || 1000;
+    const keep = { pos: camera.position.clone(), tgt: controls.target.clone(), near: camera.near, stage, person: G.person.visible, dims: G.dims.visible, bg: scene.background, door: doorMode, screws: P.screws, pr: renderer.getPixelRatio() };
+    tween = null;
+    try {
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H;
+      P.screws = !!o.screws;
+      applyStage(o.stage == null ? final : o.stage, false);
+      doorMode = o.view === 'door';
+      G.person.visible = false;
+      G.dims.visible = false;
+      scene.background = new THREE.Color(o.bg || '#f1f0ec');
+      const v = pose(o.view || 'iso');
+      camera.near = v.near;
+      camera.updateProjectionMatrix();
+      camera.position.copy(v.pos);
+      camera.lookAt(v.tgt);
+      walls.forEach(w => { w.m.visible = P.xray || tmp.copy(camera.position).sub(w.pt).dot(w.n) > 0; });
+      renderer.render(scene, camera);
+      return renderer.domElement.toDataURL('image/jpeg', o.q || 0.86);
+    } finally {
+      P.screws = keep.screws; scene.background = keep.bg; G.dims.visible = keep.dims; doorMode = keep.door;
+      applyStage(keep.stage, false);
+      G.person.visible = keep.person;
+      camera.near = keep.near;
+      camera.position.copy(keep.pos); controls.target.copy(keep.tgt); camera.lookAt(keep.tgt);
+      renderer.setPixelRatio(keep.pr);
+      size();
+    }
+  }
   function update(M, first, s) {
     MIR = M.p.side === 'right'; WW = M.p.W; final = M.final;
     buildRoom(M); buildParts(M); buildScrews(M); buildBoxes(M); buildPerson(M); buildDims(M); buildMarks(M); placeSun(M.p);
@@ -1503,7 +1557,7 @@ function View3D() {
   size();
   loop();
   return {
-    update, view, setDims, theme, focusOn,
+    update, view, setDims, theme, focusOn, snapshot,
     setStage: (s, a) => applyStage(s, a),
     setPerson: v => { G.person.visible = v && !doorMode; },
     setBoxes: () => { G.boxes.visible = P.boxes && stage >= final; },
@@ -2444,6 +2498,543 @@ function bindCar() {
   ['cut', 'posts', 'ladders', 'ribs'].forEach(k => $('#pre-' + k).addEventListener('change', e => { P.pre[k] = e.target.checked; schedule(); }));
 }
 
+/* ---------- roof tie-down advice ---------- */
+function roofAdvice(R, c) {
+  const trips = R.trips.filter(T => T.roofPiles && T.roofPiles.length);
+  if (!trips.length) return null;
+  const piles = trips.flatMap(T => T.roofPiles), kg = Math.max(...trips.map(T => T.roofKg));
+  const stacked = piles.some(q => q.list.length > 1), boards = piles.some(q => q.list.some(it => it.type === 'board'));
+  const one = r => (r.n > 1 ? `${r.n} × ${lc1(r.it.name)}` : `the ${lc1(r.it.name)}`);
+  const order = q => { const rs = runsOf(q.list); return `${one(rs[0])}${rs.length > 1 ? `, with ${listTxt(rs.slice(1).map(one))} on top` : ''}`; };
+  const strap = Math.max(2.5, Math.ceil(Math.max(...piles.map(q => (q.at.h + 2 * q.h + 900) / 1000)) * 2) / 2);
+  return [
+    'Pad both bars first with a strip of old carpet, a towel or foam pipe lagging. It stops the wood sliding and saves the bars and the wood from dents.',
+    piles.length === 1
+      ? `Lay ${order(piles[0])}, flat across both bars, centred on the roof and square to the car, edges lined up.${piles[0].list.length > 1 ? ' The biggest piece goes at the bottom.' : ''}`
+      : `Lay each stack flat across both bars, centred and square to the car, edges lined up: ${piles.map(order).join('; ')}. The biggest piece goes at the bottom.`,
+    ...(stacked ? ['Tie the stack into one bundle before it goes up, with a strap or a few turns of stretch wrap round each end, so the pieces can’t slide over each other.'] : []),
+    `Use two cam-buckle straps at least ${strap}\u00a0m long${piles.length > 1 ? ' for each stack' : ''}, one at each bar. Lay the strap over the load, take each end down and round under its bar, inside the bar’s feet, back up and into the buckle, then pull it tight by hand. Ratchet straps work too, but stop as soon as it is snug: they can crack a frame or bend a bar.`,
+    'Give each strap a couple of half twists where it crosses the load: a flat strap hums and flaps at speed, a twisted one doesn’t. Tie off or tuck the loose ends so they can’t whip the paint, and keep the buckles off the paint.',
+    'Push the load sideways: the whole car should rock with it. If the load shifts on the bars, tighten again. Don’t hold it down with bungee cords: they stretch and let the load lift.',
+    'If anything reaches past the top of the windscreen, add a rope from its front end down to the towing eye or another strong point under the front bumper, and one at the back.',
+    `${boards ? 'Boards and frames' : 'Frames'} on a roof catch the wind and pull up hardest at speed, so drive gently, keep off the motorway if you can, and stop after the first few kilometres to re-tighten: straps settle.`,
+    `That’s ${Math.round(kg)} kg of the ${c.rkg} kg roof limit, which usually includes the bars themselves.`,
+  ];
+}
+function renderRoofHelp(M) {
+  const host = $('#roofhelp');
+  if (!host) return;
+  const tips = M.car ? roofAdvice(M.car, M.p.car) : null;
+  host.hidden = !tips;
+  host.innerHTML = tips ? `<h3>Tying it to the roof</h3><p class="hint">For two parallel roof bars.</p><ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+}
+
+/* ---------- light and dark ---------- */
+const TKEY = 'lshelf-theme';
+function setTheme(v, save) {
+  const R = document.documentElement;
+  if (v === 'light' || v === 'dark') R.dataset.theme = v; else { v = 'auto'; delete R.dataset.theme; }
+  $$('#seg-theme button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === v)));
+  if (save) { try { localStorage.setItem(TKEY, v); } catch (e) { /* storage unavailable */ } }
+}
+function bindTheme() {
+  let v = 'auto';
+  try { v = localStorage.getItem(TKEY) || 'auto'; } catch (e) { v = 'auto'; }
+  setTheme(v, false);
+  $('#seg-theme').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.v, true); });
+}
+
+/* ---------- PDF export ---------- */
+const PDFJS = [
+  ['https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js', 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3'],
+  ['https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js', 'sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3'],
+];
+const PDFFONT = (fam, w) => `https://cdn.jsdelivr.net/npm/@fontsource/${fam}@5.3.0/files/${fam}-latin-${w}-normal.woff2`;
+const loadScript = (src, sri) => new Promise((ok, no) => {
+  const s = document.createElement('script');
+  s.src = src;
+  if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; }
+  s.onload = ok;
+  s.onerror = () => no(new Error('the PDF maker could not be downloaded'));
+  document.head.appendChild(s);
+});
+let pdfLib = null;
+function needPdfLib() {
+  if (!pdfLib) {
+    pdfLib = (async () => {
+      if (!(window.jspdf && window.jspdf.jsPDF)) await loadScript(...PDFJS[0]);
+      if (!window.jspdf.jsPDF.API.autoTable) await loadScript(...PDFJS[1]);
+      return window.jspdf.jsPDF;
+    })();
+    pdfLib.catch(() => { pdfLib = null; });
+  }
+  return pdfLib;
+}
+const fontData = new Map();
+function fontFace(fam, w) {
+  const k = `${fam}-${w}`;
+  if (!fontData.has(k)) {
+    fontData.set(k, fetch(PDFFONT(fam, w)).then(r => (r.ok ? r.blob() : null)).then(b => b && new Promise(ok => {
+      const fr = new FileReader();
+      fr.onload = () => ok(fr.result);
+      fr.onerror = () => ok(null);
+      fr.readAsDataURL(b);
+    })).catch(() => null));
+  }
+  return fontData.get(k).then(url => (url ? `@font-face{font-family:'${fam === 'barlow' ? 'Barlow' : 'Barlow Condensed'}';font-weight:${w};src:url(${url}) format('woff2')}` : ''));
+}
+// any CSS colour to [r, g, b], composited on white
+const rgbOf = (() => {
+  let g = null;
+  const memo = new Map();
+  return str => {
+    if (memo.has(str)) return memo.get(str);
+    if (!g) { const c = document.createElement('canvas'); c.width = c.height = 1; g = c.getContext('2d', { willReadFrequently: true }); }
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, 1);
+    try { g.fillStyle = str; } catch (e) { /* keep white */ }
+    g.fillRect(0, 0, 1, 1);
+    const d = g.getImageData(0, 0, 1, 1).data, out = [d[0], d[1], d[2]];
+    memo.set(str, out);
+    return out;
+  };
+})();
+// the built-in PDF fonts only cover Latin-1
+const PDFMAP = { '‘': "'", '’': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...', '−': '-', '≤': '<=', '≥': '>=', '≈': '~', '→': '->', '•': '-', ' ': ' ', ' ': ' ', ' ': ' ', '­': '' };
+const pdfT = s => String(s == null ? '' : s).replace(/[‘’“”–—…−≤≥≈→•   ­]/g, ch => PDFMAP[ch]).replace(/[^\t\n\r\x20-\x7e\xa1-\xff]/g, '?');
+const SVGPROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline', 'paint-order', 'visibility', 'display', 'letter-spacing'];
+// an on-page SVG, styles and fonts baked in, as a JPEG
+async function rasterSvg(svg, scale) {
+  const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+  const w = vb && vb.width ? vb.width : box.width, h = vb && vb.height ? vb.height : box.height;
+  if (!w || !h) return null;
+  const NS = 'http://www.w3.org/2000/svg', c = svg.cloneNode(true);
+  const src = [svg, ...svg.querySelectorAll('*')], dst = [c, ...c.querySelectorAll('*')], faces = new Set();
+  src.forEach((el, i) => {
+    const d = dst[i];
+    if (!d || !d.setAttribute) return;
+    const cs = getComputedStyle(el);
+    let st = '';
+    SVGPROPS.forEach(k => {
+      let v = cs.getPropertyValue(k);
+      if (!v) return;
+      if (v.includes('url(')) { const m = v.match(/#[^"')]+/); v = m ? `url(${m[0]})` : 'none'; }
+      st += `${k}:${v};`;
+    });
+    d.setAttribute('style', st);
+    if (el.tagName === 'text' || el.tagName === 'tspan') {
+      const fam = /condensed/i.test(cs.fontFamily) ? 'barlow-condensed' : /barlow/i.test(cs.fontFamily) ? 'barlow' : '';
+      if (fam) faces.add(`${fam}|${Math.min(700, Math.max(400, Math.round((parseInt(cs.fontWeight, 10) || 400) / 100) * 100))}`);
+    }
+  });
+  const css = (await Promise.all([...faces].map(f => { const [fam, wt] = f.split('|'); return fontFace(fam, wt); }))).join('');
+  if (css) { const st = document.createElementNS(NS, 'style'); st.textContent = css; c.insertBefore(st, c.firstChild); }
+  c.setAttribute('xmlns', NS);
+  c.setAttribute('width', w);
+  c.setAttribute('height', h);
+  c.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+  const img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('a drawing could not be converted')); img.src = url; });
+  try { await img.decode(); } catch (e) { /* drawn below anyway */ }
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(w * scale); cv.height = Math.round(h * scale);
+  const g = cv.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(img, 0, 0, cv.width, cv.height);
+  return { url: cv.toDataURL('image/jpeg', 0.9), w, h };
+}
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+async function buildPdf(say) {
+  const jsPDF = await needPdfLib();
+  const tmp = document.createElement('div');
+  tmp.setAttribute('aria-hidden', 'true');
+  tmp.style.cssText = 'position:absolute;left:-30000px;top:0;width:760px;pointer-events:none;color-scheme:light';
+  document.body.appendChild(tmp);
+  try {
+    const p = M.p, doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    const title = $('#h-title').textContent.trim();
+    const when = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    doc.setProperties({ title: `${title}: build plan`, subject: 'Shelving plan, cut list, build steps and transport', creator: 'Storage room shelving planner' });
+    const PW = 210, PH = 297, ML = 15, MT = 15, MB = 17, CW = PW - 2 * ML, BOT = PH - MB;
+    const INK = [23, 25, 28], MUT = [90, 95, 102], LINE = [220, 219, 214], TAPE = [243, 198, 35], RED = [196, 51, 31], SOFT = [245, 244, 240];
+    let y = MT;
+    const toc = [];
+    const font = (sz, st, col) => { doc.setFont('helvetica', st || 'normal'); doc.setFontSize(sz); doc.setTextColor(...(col || INK)); };
+    const LH = sz => sz * 0.3528 * 1.36;
+    const newPage = () => { doc.addPage(); y = MT; };
+    const room = h => { if (y + h > BOT) { newPage(); return true; } return false; };
+    const wrap = (t, w, sz, st) => { font(sz, st); return doc.splitTextToSize(pdfT(t), w); };
+    const para = (t, o = {}) => {
+      if (!t) return;
+      const sz = o.size || 9.5, x = o.x == null ? ML : o.x, ls = wrap(t, o.w || CW, sz, o.style);
+      font(sz, o.style, o.col);
+      ls.forEach(l => { room(LH(sz)); doc.text(l, x, y + sz * 0.33); y += LH(sz); });
+      y += o.after == null ? 2.4 : o.after;
+    };
+    const bullets = (arr, o = {}) => arr.forEach(t => {
+      const sz = o.size || 9.5, ls = wrap(t, CW - 6, sz);
+      room(LH(sz) * Math.min(ls.length, 3));
+      font(sz, null, o.col);
+      doc.setFillColor(...(o.col || INK));
+      ls.forEach((l, i) => { room(LH(sz)); if (!i) doc.circle(ML + 1.6, y + sz * 0.33 - 1.05, 0.62, 'F'); doc.text(l, ML + 6, y + sz * 0.33); y += LH(sz); });
+      y += 1.3;
+    });
+    const h1 = t => {
+      newPage();
+      toc.push([t, doc.getNumberOfPages()]);
+      font(21, 'bold'); doc.text(pdfT(t), ML, y + 7);
+      y += 10.5;
+      doc.setFillColor(...TAPE); doc.rect(ML, y, 26, 1.8, 'F');
+      y += 8;
+    };
+    const h2 = (t, keep) => { room(keep || 26); font(12.5, 'bold'); doc.text(pdfT(t), ML, y + 4.4); y += 7.6; };
+    const h3 = (t, keep) => { const ls = wrap(t, CW, 10.5, 'bold'); room((keep || 14) + (ls.length - 1) * LH(10.5)); font(10.5, 'bold'); ls.forEach(l => { doc.text(l, ML, y + 3.7); y += LH(10.5); }); y += 1.4; };
+    const image = (im, o = {}) => {
+      if (!im) return null;
+      let w = o.w || Math.min(o.maxW || CW, im.w * (o.k || 0.25)), h = w * im.h / im.w;
+      const maxH = o.maxH || BOT - MT - 14;
+      if (h > maxH) { h = maxH; w = h * im.w / im.h; }
+      room(h + 1);
+      const x = o.x != null ? o.x : o.center ? ML + (CW - w) / 2 : ML;
+      doc.addImage(im.url, 'JPEG', x, y, w, h);
+      if (o.frame) { doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.rect(x, y, w, h); }
+      y += h + (o.after == null ? 4 : o.after);
+      return { x, w, h };
+    };
+    const cellText = td => {
+      const c = td.cloneNode(true);
+      $$('button', c).forEach(b => b.remove());
+      $$('.sm', c).forEach(s => s.replaceWith('\n' + s.textContent.trim()));
+      return c.textContent.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
+    };
+    const domTable = tb => {
+      if (!tb) return null;
+      const ths = $$('thead th', tb), trs = $$('tbody tr', tb);
+      const idx = ths.map((_, i) => i).filter(i => ths[i].textContent.trim() || trs.some(tr => tr.children[i] && tr.children[i].textContent.trim()));
+      const cols = {};
+      const head = idx.map((i, j) => { const n = ths[i].classList.contains('n'); if (n) cols[j] = { halign: 'right' }; return { content: pdfT(ths[i].textContent.trim()), styles: n ? { halign: 'right' } : {} }; });
+      const body = trs.map(tr => idx.map(i => {
+        const td = tr.children[i];
+        if (!td) return '';
+        const tag = $('.tag', td);
+        if (tag && td.textContent.trim() === tag.textContent.trim()) {
+          const cs = getComputedStyle(tag);
+          return { content: pdfT(tag.textContent.trim()), styles: { fillColor: rgbOf(cs.backgroundColor), textColor: rgbOf(cs.color), fontStyle: 'bold', halign: 'center' } };
+        }
+        return pdfT(cellText(td));
+      }));
+      return { head, body, cols };
+    };
+    const table = (t, o = {}) => {
+      if (!t || !t.body.length) return;
+      room(16);
+      doc.autoTable({
+        head: [t.head], body: t.body, startY: y, theme: 'plain', tableWidth: o.width || 'auto',
+        margin: { left: ML, right: o.width ? PW - ML - o.width : ML, top: MT, bottom: MB },
+        styles: { font: 'helvetica', fontSize: o.size || 8.6, textColor: INK, cellPadding: { top: 1.5, bottom: 1.5, left: 1.8, right: 1.8 }, lineColor: LINE, lineWidth: { bottom: 0.25 }, valign: 'middle', overflow: 'linebreak' },
+        headStyles: { fontStyle: 'bold', fillColor: SOFT, textColor: INK, lineColor: [150, 150, 150], lineWidth: { bottom: 0.35 } },
+        columnStyles: Object.assign({}, t.cols, o.cols || {}),
+        rowPageBreak: 'avoid',
+      });
+      y = doc.lastAutoTable.finalY + (o.after == null ? 5 : o.after);
+    };
+    const lightCopy = el => { const c = el.cloneNode(true); tmp.appendChild(c); return c; };
+    const offSvg = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); tmp.appendChild(s); return s; };
+    const snap = o => (V3 ? { url: V3.snapshot(o), w: o.w, h: o.h } : null);
+    const segTxt = sel => { const b = $$(`${sel} button`).find(x => x.getAttribute('aria-checked') === 'true'); return b ? b.textContent.trim() : ''; };
+    const selTxt = sel => { const e = $(sel); return e && e.selectedOptions[0] ? e.selectedOptions[0].text : ''; };
+
+    /* cover */
+    say('Drawing the cover…'); await tick();
+    const sub = $('#h-sub').textContent.trim(), subL = wrap(sub, CW, 10.5);
+    const bandH = Math.max(42, 30 + subL.length * 5 + 6);
+    doc.setFillColor(...TAPE); doc.rect(0, 0, PW, bandH, 'F');
+    doc.setDrawColor(...INK);
+    for (let i = 0; i * 2 <= PW; i++) { const big = i % 5 === 0; doc.setLineWidth(big ? 0.3 : 0.18); doc.line(i * 2, bandH - (big ? 3.2 : 1.7), i * 2, bandH); }
+    font(26, 'bold'); doc.text(pdfT(title), ML, 21);
+    font(10.5); subL.forEach((l, i) => doc.text(l, ML, 29 + i * 5));
+    y = bandH + 7;
+    font(9, 'normal', MUT); doc.text(pdfT(`Build plan made on ${when}`), ML, y); y += 4;
+    image(snap({ view: 'iso', w: 1500, h: 1000, q: 0.88 }), { w: CW, after: 5 });
+    const figs = $$('#figs .fg').map(f => [f.querySelector('b').textContent, f.querySelector('span').textContent]);
+    if (figs.length) {
+      const gap = 4, fw = (CW - gap * (figs.length - 1)) / figs.length, labs = figs.map(([, s]) => wrap(s, fw - 6, 8.5));
+      const fh = 12 + Math.max(...labs.map(l => l.length)) * LH(8.5);
+      figs.forEach(([b], i) => {
+        const x = ML + i * (fw + gap);
+        doc.setFillColor(...SOFT); doc.rect(x, y, fw, fh, 'F');
+        doc.setFillColor(...TAPE); doc.rect(x, y, 1.4, fh, 'F');
+        font(16, 'bold'); doc.text(pdfT(b), x + 4, y + 7.4);
+        font(8.5, 'normal', MUT); labs[i].forEach((l, j) => doc.text(l, x + 4, y + 12.4 + j * LH(8.5)));
+      });
+      y += fh + 8;
+    }
+    const kv = [
+      ['Room', `${cm(p.W)} wide, ${cm(p.D)} deep, ${cm(p.H)} high, in cm`],
+      ['Fixing', `${segTxt('#seg-mode')}, side run on the ${segTxt('#seg-side')}`],
+      ['Shelf depths', `back ${$('#o-Bd').textContent.trim()}, side ${$('#o-Sd').textContent.trim()}`],
+      ['Shelf tops', `${M.lv.map(h => cm(h)).join(', ')} cm from the floor`],
+      ['Boards', `${selTxt('#in-T')} ${selTxt('#in-board')}, from ${selTxt('#in-sheet')} mm sheets`],
+      ['Battens', `${selTxt('#in-b')}, buy ${M.bars.buy.join(' and ')}`],
+    ];
+    const coverY = y;
+    font(11, 'bold'); doc.text('The design', ML, y + 4); y += 8;
+    kv.forEach(([k, v]) => {
+      const ls = wrap(v, 74, 8.8);
+      font(8.8, 'bold', MUT); doc.text(pdfT(k), ML, y + 3);
+      font(8.8); ls.forEach((l, i) => doc.text(l, ML + 26, y + 3 + i * LH(8.8)));
+      y += ls.length * LH(8.8) + 1.4;
+    });
+    const tocX = ML + 110, tocY = coverY;
+
+    /* 3D views */
+    if (V3) {
+      say('Taking the 3D views…'); await tick();
+      h1('3D views');
+      const views = [['door', 'From the door'], ['plan', 'From above'], ['back', 'The back unit'], ['side', 'The side run']];
+      const cw2 = (CW - 6) / 2, ch2 = cw2 * 2 / 3;
+      for (let i = 0; i < views.length; i++) {
+        const [v, cap] = views[i], x = ML + (i % 2) * (cw2 + 6);
+        if (i % 2 === 0) room(ch2 + 10);
+        doc.addImage(snap({ view: v, w: 1200, h: 800 }).url, 'JPEG', x, y, cw2, ch2);
+        font(9.5, 'bold'); doc.text(pdfT(cap), x, y + ch2 + 5);
+        if (i % 2 === 1 || i === views.length - 1) y += ch2 + 11;
+        await tick();
+      }
+    }
+
+    /* drawings */
+    say('Drawing the plans…'); await tick();
+    h1('Drawings');
+    const drawFn = { plan: drawPlan, ea: drawElevA, eb: drawElevB };
+    let firstDraw = true;
+    for (const fig of $$('#drawings .dfig')) {
+      const k = $('[data-draw]', fig).dataset.draw, s = offSvg();
+      drawFn[k](s, M, 700);
+      const im = await rasterSvg(s, 2.6);
+      if (!firstDraw) newPage();
+      firstDraw = false;
+      h3($('figcaption', fig).textContent.trim(), 8);
+      para($('.cap2', fig).textContent.trim(), { size: 8.8, col: MUT, after: 2 });
+      image(im, { w: CW, maxH: BOT - y - 22, after: 7 });
+    }
+    // the drawing key
+    room(14);
+    let kx = ML;
+    font(8.6, 'normal', MUT);
+    $$('span', lightCopy($('#drawings .dkey'))).forEach(sp => {
+      const i = $('i', sp), cs = getComputedStyle(i), t = pdfT(sp.textContent.trim()), tw = doc.getTextWidth(t) + 12;
+      if (kx + tw > ML + CW) { kx = ML; y += 6; }
+      const bg = cs.backgroundColor, op = parseFloat(cs.opacity) || 1, transparent = /rgba\(0, 0, 0, 0\)|transparent/.test(bg);
+      if (!transparent) { const c0 = rgbOf(bg).map(v => Math.round(255 - (255 - v) * op)); doc.setFillColor(...c0); doc.rect(kx, y, 6, 3.4, 'F'); }
+      doc.setDrawColor(...rgbOf(cs.borderTopColor).map(v => Math.round(255 - (255 - v) * op))); doc.setLineWidth(0.25);
+      if (cs.borderTopStyle === 'dashed') doc.setLineDashPattern([0.8, 0.6], 0);
+      doc.rect(kx, y, 6, 3.4);
+      doc.setLineDashPattern([], 0);
+      font(8.6, 'normal', MUT); doc.text(t, kx + 8, y + 2.9);
+      kx += tw + 4;
+    });
+    y += 9;
+
+    /* cut list */
+    say('Writing the cut list…'); await tick();
+    h1($('#cut-h').textContent.trim());
+    h2('Boards'); table(domTable($('#tb-boards').closest('table'))); para($('#mat-boards').textContent, { size: 8.8, col: MUT, after: 5 });
+    h2('Battens'); table(domTable($('#tb-bat').closest('table'))); para($('#mat-bat').textContent, { size: 8.8, col: MUT, after: 5 });
+    if (!$('#cut-warn').hidden) para($('#cut-warn').textContent, { col: RED });
+    const sheetCaps = $$('#sheets figcaption');
+    for (let i = 0; i < M.pack.sheets.length; i++) {
+      const s = offSvg();
+      drawSheet(s, M.pack.sheets[i], SHEETS[p.sheet], i, 700);
+      const im = await rasterSvg(s, 2.4);
+      const ih = Math.min(110, im ? im.h * 0.25 : 0);
+      if (!i) { room(26 + ih); h2('Sheet layouts'); para($('#sheets-note').textContent, { size: 8.8, col: MUT, after: 3 }); }
+      room(10 + ih);
+      para(sheetCaps[i] ? sheetCaps[i].textContent.trim() : `Sheet ${i + 1}`, { style: 'bold', size: 9.5, after: 1.5 });
+      image(im, { maxH: 110, after: 6 });
+    }
+    h2('Batten cutting', 30); para($('#bars-note').textContent, { size: 8.8, col: MUT, after: 3 });
+    const segCol = new Map(), probe = document.createElement('span');
+    tmp.appendChild(probe);
+    const colOf = code => { if (!segCol.has(code)) { probe.className = `sg ${code}`; const bg = getComputedStyle(probe).backgroundColor; segCol.set(code, /rgba\(0, 0, 0, 0\)|transparent/.test(bg) ? [200, 200, 200] : rgbOf(bg)); } return segCol.get(code); };
+    const x0 = ML + 7, wMax = CW - 7 - 30, hB = 6.2, Lmax = M.bars.L;
+    M.bars.bars.forEach((bar, i) => {
+      room(hB + 2.4);
+      font(8.5, 'normal', MUT); doc.text(String(i + 1), x0 - 2, y + 4.3, { align: 'right' });
+      const bw = wMax * bar.L / Lmax;
+      doc.setFillColor(232, 231, 226); doc.rect(x0, y, bw, hB, 'F');
+      let x = x0;
+      bar.items.forEach(q => {
+        const w = bw * q.len / bar.L;
+        doc.setFillColor(...colOf(q.tag[0])); doc.rect(x, y, w, hB, 'F');
+        doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.6); doc.line(x + w, y, x + w, y + hB);
+        font(7.6, 'bold');
+        const lab = pdfT(`${q.tag} ${q.len}`);
+        if (doc.getTextWidth(lab) < w - 1.6) doc.text(lab, x + w / 2, y + 4.2, { align: 'center' });
+        else if (doc.getTextWidth(q.tag) < w - 1) doc.text(pdfT(q.tag), x + w / 2, y + 4.2, { align: 'center' });
+        x += w;
+      });
+      doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.rect(x0, y, bw, hB);
+      font(8, 'normal', MUT); doc.text(pdfT(`${bar.L / 1000} m${bar.L - bar.used >= 60 ? `, ${cm(bar.L - bar.used)} cm left` : ''}`), x0 + wMax + 2.5, y + 4.2);
+      y += hB + 2.2;
+    });
+    y += 4;
+    h2('Which batten length to buy'); table(domTable($('#tb-stock').closest('table')), { width: 130 });
+    h2('Which board thickness'); table(domTable($('#tb-thk').closest('table')), { width: 130 }); para($('#thk-note').textContent, { size: 8.8, col: MUT, after: 5 });
+    h2('Hardware'); table(domTable($('#tb-hw').closest('table'))); para($('#hw-note').textContent, { size: 8.8, col: MUT, after: 5 });
+
+    /* build */
+    say('Writing the build steps…'); await tick();
+    h1('How to build it');
+    para($('#build-lead').textContent, { after: 4 });
+    $$('#steps > li').forEach((li, i) => {
+      h3(`${i + 1}. ${$('h3', li).textContent.trim()}`, 18);
+      para($('p', li).textContent.trim());
+      const t = $('table', li);
+      if (t) table(domTable(t), { width: 130 });
+      y += 1.5;
+    });
+    const aside = $('#aside');
+    for (const el of aside.children) {
+      if (el.tagName === 'H3') h3(el.textContent.trim(), 16);
+      else if (el.tagName === 'UL') { bullets($$('li', el).map(li => li.textContent.trim())); y += 1.5; }
+      else para(el.textContent.trim(), { after: 3.5 });
+    }
+    if (V3) {
+      h1('Step by step in 3D');
+      const cw2 = (CW - 8) / 2, ch2 = cw2 * 2 / 3, cells = [];
+      for (let s = 1; s <= M.final; s++) {
+        say(`Picturing step ${s} of ${M.final}…`); await tick();
+        const info = stageInfo(M, s);
+        cells.push({ url: snap({ stage: s, view: 'iso', w: 1000, h: 667, q: 0.82 }).url, t: wrap(`Step ${s} of ${M.final}: ${info.title}`, cw2, 9.5, 'bold'), b: wrap(info.text, cw2, 8.2) });
+      }
+      for (let i = 0; i < cells.length; i += 2) {
+        const pair = cells.slice(i, i + 2), hh = Math.max(...pair.map(c => ch2 + 3 + c.t.length * LH(9.5) + 1 + c.b.length * LH(8.2)));
+        room(hh + 6);
+        pair.forEach((c, j) => {
+          const x = ML + j * (cw2 + 8);
+          let yy = y;
+          doc.addImage(c.url, 'JPEG', x, yy, cw2, ch2);
+          doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.rect(x, yy, cw2, ch2);
+          yy += ch2 + 3;
+          font(9.5, 'bold'); c.t.forEach(l => { doc.text(l, x, yy + 3.2); yy += LH(9.5); });
+          yy += 1;
+          font(8.2); c.b.forEach(l => { doc.text(l, x, yy + 2.8); yy += LH(8.2); });
+        });
+        y += hh + 7;
+      }
+    }
+
+    /* screws */
+    say('Drawing the screw details…'); await tick();
+    h1('Where the screws go');
+    const spans = $$('#sc-key span');
+    if (spans.length) {
+      let sx = ML;
+      spans.forEach(sp => {
+        const i = $('i', sp), t = pdfT(sp.textContent.trim());
+        doc.setFillColor(...rgbOf(getComputedStyle(i).backgroundColor)); doc.circle(sx + 1.6, y + 1.9, 1.5, 'F');
+        font(9.5, 'bold'); doc.text(t, sx + 4.4, y + 3.1);
+        sx += doc.getTextWidth(t) + 12;
+      });
+      y += 8;
+    }
+    image(snap({ view: 'iso', screws: true, w: 1500, h: 1000, q: 0.88 }), { w: CW, after: 2 });
+    if (V3) para('Every screw in the frame, seen through the wood and coloured by size.', { size: 8.8, col: MUT, after: 6 });
+    for (const card of $$('#joints .jc')) {
+      const sv = $('.jsv svg', card), im = sv ? await rasterSvg(lightCopy(sv), 2.6) : null;
+      const iw = im ? Math.min(98, im.w * 0.25) : 0, ih = im ? iw * im.h / im.w : 0, tw = CW - iw - 7;
+      const ttl = wrap($('h3', card).textContent.trim(), tw, 11, 'bold'), body = wrap($('p', card).textContent.trim(), tw, 9);
+      const hh = Math.max(ih, ttl.length * LH(11) + 2 + body.length * LH(9));
+      room(hh + 4);
+      let yy = y;
+      font(11, 'bold'); ttl.forEach(l => { doc.text(l, ML, yy + 3.9); yy += LH(11); });
+      yy += 2;
+      font(9); body.forEach(l => { doc.text(l, ML, yy + 3.1); yy += LH(9); });
+      if (im) doc.addImage(im.url, 'JPEG', ML + CW - iw, y, iw, ih);
+      y += hh + 4;
+      doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(ML, y, ML + CW, y);
+      y += 5;
+    }
+
+    /* car */
+    say('Planning the car trips…'); await tick();
+    h1('Getting it there by car');
+    const c = p.car, R = M.car;
+    para(`${$('#car-sum').textContent.trim()}`, { style: 'bold', size: 10.5, after: 2 });
+    para(`${selTxt('#car-preset')}: ${cm(c.fl)} cm of floor with the rear seats folded, ${cm(c.fw)} cm between the wheel arches, a ${cm(c.ow)} × ${cm(c.oh)} cm tailgate opening, ${cm(c.pl)} cm from the tailgate to the dashboard and ${cm(c.pw)} cm between the front seats.${c.roof ? ` Roof bars: loads up to ${cm(c.rl)} × ${cm(c.rw)} cm and ${c.rkg} kg.` : ' No roof bars.'}`, { size: 9, col: MUT });
+    const pre = $$('.carset input[id^="pre-"]').filter(i => i.checked && !i.closest('label').hidden).map(i => lc1(i.closest('label').textContent.trim()));
+    para(pre.length ? `Done at home: ${listTxt(pre)}.` : 'Nothing put together at home.', { size: 9, col: MUT, after: 4 });
+    $$('#trips > p.warnp').forEach(e => para(e.textContent.trim(), { col: RED }));
+    h2('What fits where');
+    table(domTable($('#tb-car').closest('table')));
+    const tripEls = $$('#trips .trip');
+    for (let i = 0; i < R.trips.length; i++) {
+      const T = R.trips[i], el = tripEls[i];
+      const head = el ? $('h3', el).firstChild.textContent.trim() : `Trip ${i + 1}`;
+      h2(`${head}, ${(T.kg + T.roofKg).toFixed(0)} kg`, 60);
+      if (el) bullets($$('ul.tripl li', el).map(li => li.textContent.trim()), { size: 9 });
+      y += 2;
+      const box = document.createElement('div');
+      box.className = 'tripsv';
+      tmp.appendChild(box);
+      box.innerHTML = drawTrip(T, c, 720);
+      for (const ch of [...box.children]) {
+        if (ch.tagName.toLowerCase() === 'svg') image(await rasterSvg(ch, 2.5), { maxW: CW, after: 2 });
+        else para(ch.innerText || ch.textContent, { size: 8.6, col: MUT, after: 2.5 });
+      }
+      y += 3;
+    }
+    const tips = roofAdvice(R, c);
+    if (tips) { h2('Tying it to the roof', 40); para('For two parallel roof bars.', { size: 8.8, col: MUT, after: 2 }); bullets(tips, { size: 9.2 }); }
+
+    /* contents on the cover, page numbers on every page */
+    const n = doc.getNumberOfPages();
+    doc.setPage(1);
+    const fine = wrap($('footer p').textContent.trim(), CW, 7.8);
+    font(7.8, 'normal', MUT);
+    fine.forEach((l, i) => doc.text(l, ML, BOT + 6 - (fine.length - i) * LH(7.8)));
+    font(11, 'bold'); doc.text('Inside', tocX, tocY + 4);
+    toc.forEach(([t, pg], i) => {
+      const yy = tocY + 11 + i * 5.4;
+      font(9.2); doc.text(pdfT(t), tocX, yy);
+      font(9.2, 'normal', MUT); doc.text(String(pg), ML + CW, yy, { align: 'right' });
+    });
+    for (let i = 2; i <= n; i++) {
+      doc.setPage(i);
+      doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(ML, PH - 11.5, ML + CW, PH - 11.5);
+      font(7.5, 'normal', MUT);
+      doc.text(pdfT(`${title} · ${when}`), ML, PH - 7.5);
+      doc.text(`${i} / ${n}`, ML + CW, PH - 7.5, { align: 'right' });
+    }
+    return doc;
+  } finally {
+    tmp.remove();
+  }
+}
+let pdfBusy = false;
+async function exportPdf() {
+  if (pdfBusy || !M) return;
+  pdfBusy = true;
+  const btns = ['#pdf', '#pdf2'].map(s => $(s)).filter(Boolean), say = t => { $('#pdf-msg').textContent = t; };
+  btns.forEach(b => { b.disabled = true; });
+  say('Getting the PDF maker…');
+  try {
+    const doc = await buildPdf(say);
+    const d = new Date(), ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    doc.save(`storage-shelves-${cm(M.p.W)}x${cm(M.p.D)}-${ds}.pdf`);
+    say('Done: the PDF is in your downloads.');
+  } catch (e) {
+    console.error(e);
+    say(`Couldn't make the PDF: ${e && e.message ? e.message : e}. Check your connection and try again.`);
+  } finally {
+    btns.forEach(b => { b.disabled = false; });
+    pdfBusy = false;
+  }
+}
+
 /* ---------- refresh ---------- */
 function refresh(first) {
   sanitize(P);
@@ -2461,7 +3052,7 @@ function refresh(first) {
   }
   renderStepper(); renderNotes(M);
   $$('.dw').forEach(el => { el._w = Math.round(el.clientWidth); drawOne(el); });
-  renderCut(M); renderBuild(M); renderJoints(M); syncCar(M); renderCar(M);
+  renderCut(M); renderBuild(M); renderJoints(M); syncCar(M); renderCar(M); renderRoofHelp(M);
 }
 let pend = false;
 function schedule() { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; refresh(false); }); }
@@ -2473,6 +3064,8 @@ async function copyCut() {
   catch (e) { ta.hidden = false; ta.value = txt; ta.focus(); ta.select(); msg.textContent = 'Copying is blocked here: the text is selected below, press Ctrl+C or Cmd+C.'; }
 }
 function bind() {
+  bindTheme();
+  ['#pdf', '#pdf2'].forEach(sel => { const b = $(sel); if (b) b.addEventListener('click', exportPdf); });
   $$('[data-view]').forEach(b => b.addEventListener('click', () => { pressView(b.dataset.view); if (V3) V3.view(b.dataset.view); }));
   if (V3) V3.onManual(() => { $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', 'false')); });
   const tg = (id, key, after) => $(id).addEventListener('click', () => { P[key] = !P[key]; save(); syncPanel(M); after(); });
