@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Storage Room Shelving</title>
-<script>try{var t=localStorage.getItem('lshelf-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -242,16 +241,41 @@ tr.nofit td{color:var(--red)}
 .tripl li{margin-bottom:3px}
 .tripsv svg{display:block;max-width:100%;height:auto}
 .roofh{margin-top:20px}
-.roofh .hint{margin:2px 0 0}
-.roofh ul{margin:10px 0 0;padding-left:20px}
-.roofh li{margin:7px 0}
+.rhead{margin:4px 0 14px;color:var(--mut);font-size:15px}
+.rfigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.rfig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px 10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.rfig svg{display:block;width:100%;height:auto}
+.rfig figcaption{font-size:15px;line-height:1.35;display:flex;gap:8px;align-items:flex-start}
+.rfig figcaption b{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--tape);color:var(--tapeink);font:700 13px Barlow,sans-serif}
+.rdont{margin:16px 0 0;padding-left:20px}
+.rdont li{margin:6px 0}
+svg .rvb{fill:color-mix(in srgb,var(--wall) 70%,var(--bg));stroke:var(--mut);stroke-width:1.1;stroke-linejoin:round}
+svg .rvb0{fill:color-mix(in srgb,var(--wall) 70%,var(--bg))}
+svg .rvw{fill:color-mix(in srgb,var(--brace) 24%,var(--bg));stroke:var(--mut);stroke-width:.8}
+svg .rvd,svg .rvld{stroke:var(--mut);stroke-width:.9}
+svg .rvg{stroke:var(--mut);stroke-width:1.2}
+svg .rvt{fill:#202328;stroke:var(--mut);stroke-width:1}
+svg .rvh,svg .rvr{fill:var(--mut)}
+svg .rvbar{fill:var(--post);stroke:var(--ink);stroke-width:.6}
+svg .rvpad{fill:var(--red)}
+svg .rvl1{fill:var(--bat);stroke:var(--ink);stroke-width:.8}
+svg .rvl2{fill:var(--wood2);stroke:var(--ink);stroke-width:.8}
+svg .rvl3{fill:color-mix(in srgb,var(--wood2) 65%,var(--ink));stroke:var(--ink);stroke-width:.6}
+svg .rvdi{stroke:var(--ink);stroke-width:1.3;opacity:.65}
+svg .rvs{fill:var(--tape);stroke:var(--tapeink);stroke-width:.9}
+svg .rvsl{fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg .rvso{stroke:var(--tapeink);stroke-width:5.6}
+svg .rvsi{stroke:var(--tape);stroke-width:3.6}
+svg .rvk{fill:var(--post);stroke:var(--ink);stroke-width:.9}
+svg .rvn{fill:var(--tape)}
+svg .rvnt{fill:var(--tapeink);font:700 10.5px Barlow,sans-serif;stroke:none}
+svg .rvrope{fill:none;stroke:var(--red);stroke-width:1.8;stroke-dasharray:5 3}
+svg .rvar{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+svg .rvgh{fill:none;stroke:var(--mut);stroke-width:.8;stroke-dasharray:3 2}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
 .acts .pdfb{background:var(--tapeink);color:var(--tape);border-color:var(--tapeink)}
 .acts .pdfb:hover{background:#fff;color:var(--tapeink)}
 .acts .pdfb:disabled,.secnav .navb:disabled{opacity:.65;cursor:progress}
-.thm{background:transparent;border-color:color-mix(in srgb,var(--tapeink) 40%,transparent)}
-.thm button{color:var(--tapeink)}
-.thm button[aria-checked=true]{background:var(--tapeink);color:var(--tape)}
 .pdfmsg{font-size:15px;font-weight:500;color:var(--tapeink)}
 .secnav .navb{flex:none;margin-left:auto;font:600 15px Barlow,sans-serif;padding:8px 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);min-height:40px;cursor:pointer}
 .secnav .navb:hover{background:var(--bg);color:var(--ink)}
@@ -286,7 +310,6 @@ svg .cpl{stroke:none}
       <p class="sub" id="h-sub">Freestanding, nothing fixed to the walls: 60 cm shelves across the back, 40 cm down the left side, 80 cm walkway on the right. Room 125 × 200 × 220 cm.</p>
       <div class="acts">
         <button class="btn pdfb" id="pdf" type="button">Download the plan as PDF</button>
-        <div class="seg thm" id="seg-theme" role="radiogroup" aria-label="Colour theme"><button role="radio" data-v="auto" type="button">Auto</button><button role="radio" data-v="light" type="button">Light</button><button role="radio" data-v="dark" type="button">Dark</button></div>
         <span class="pdfmsg" id="pdf-msg" aria-live="polite"></span>
       </div>
     </div>
@@ -2498,50 +2521,174 @@ function bindCar() {
   ['cut', 'posts', 'ladders', 'ribs'].forEach(k => $('#pre-' + k).addEventListener('change', e => { P.pre[k] = e.target.checked; schedule(); }));
 }
 
-/* ---------- roof tie-down advice ---------- */
-function roofAdvice(R, c) {
-  const trips = R.trips.filter(T => T.roofPiles && T.roofPiles.length);
-  if (!trips.length) return null;
-  const piles = trips.flatMap(T => T.roofPiles), kg = Math.max(...trips.map(T => T.roofKg));
-  const stacked = piles.some(q => q.list.length > 1), boards = piles.some(q => q.list.some(it => it.type === 'board'));
-  const one = r => (r.n > 1 ? `${r.n} × ${lc1(r.it.name)}` : `the ${lc1(r.it.name)}`);
-  const order = q => { const rs = runsOf(q.list); return `${one(rs[0])}${rs.length > 1 ? `, with ${listTxt(rs.slice(1).map(one))} on top` : ''}`; };
-  const strap = Math.max(2.5, Math.ceil(Math.max(...piles.map(q => (q.at.h + 2 * q.h + 900) / 1000)) * 2) / 2);
-  return [
-    'Pad both bars first with a strip of old carpet, a towel or foam pipe lagging. It stops the wood sliding and saves the bars and the wood from dents.',
-    piles.length === 1
-      ? `Lay ${order(piles[0])}, flat across both bars, centred on the roof and square to the car, edges lined up.${piles[0].list.length > 1 ? ' The biggest piece goes at the bottom.' : ''}`
-      : `Lay each stack flat across both bars, centred and square to the car, edges lined up: ${piles.map(order).join('; ')}. The biggest piece goes at the bottom.`,
-    ...(stacked ? ['Tie the stack into one bundle before it goes up, with a strap or a few turns of stretch wrap round each end, so the pieces can’t slide over each other.'] : []),
-    `Use two cam-buckle straps at least ${strap}\u00a0m long${piles.length > 1 ? ' for each stack' : ''}, one at each bar. Lay the strap over the load, take each end down and round under its bar, inside the bar’s feet, back up and into the buckle, then pull it tight by hand. Ratchet straps work too, but stop as soon as it is snug: they can crack a frame or bend a bar.`,
-    'Give each strap a couple of half twists where it crosses the load: a flat strap hums and flaps at speed, a twisted one doesn’t. Tie off or tuck the loose ends so they can’t whip the paint, and keep the buckles off the paint.',
-    'Push the load sideways: the whole car should rock with it. If the load shifts on the bars, tighten again. Don’t hold it down with bungee cords: they stretch and let the load lift.',
-    'If anything reaches past the top of the windscreen, add a rope from its front end down to the towing eye or another strong point under the front bumper, and one at the back.',
-    `${boards ? 'Boards and frames' : 'Frames'} on a roof catch the wind and pull up hardest at speed, so drive gently, keep off the motorway if you can, and stop after the first few kilometres to re-tighten: straps settle.`,
-    `That’s ${Math.round(kg)} kg of the ${c.rkg} kg roof limit, which usually includes the bars themselves.`,
-  ];
+/* ---------- tying the roof load: pictures ---------- */
+const RVK = 0.0628, RVX = [91, 147], RVC = 119;
+const rvR = (x, y, w, h, c, rx) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0, w))}" height="${n1(Math.max(0, h))}"${rx ? ` rx="${rx}"` : ''} class="${c}"/>`;
+const rvL = (x1, y1, x2, y2, c) => `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}"/>`;
+const rvT = (x, y, t, c, a) => `<text x="${n1(x)}" y="${n1(y)}"${a ? ` text-anchor="${a}"` : ''} class="${c || 'lbl'}">${esc(t)}</text>`;
+const rvArrow = (x1, y1, x2, y2, c) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 6.5, w = 3.8;
+  const p = s => [x2 - h * Math.cos(a) + s * w * Math.sin(a), y2 - h * Math.sin(a) - s * w * Math.cos(a)];
+  const [a1, a2] = [p(1), p(-1)];
+  return rvL(x1, y1, x2, y2, c || 'rvar') + `<path d="M${n1(a1[0])} ${n1(a1[1])}L${n1(x2)} ${n1(y2)}L${n1(a2[0])} ${n1(a2[1])}" class="${c || 'rvar'}"/>`;
+};
+const rvBadge = (x, y, n) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="7.5" class="rvn"/><text x="${n1(x)}" y="${n1(y + 3.6)}" text-anchor="middle" class="rvnt">${n}</text>`;
+const rvSvg = (w, h, body, label) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const rvFront = (x, y) => rvT(x - 30, y + 4, 'front', 'lbm', 'end') + rvArrow(x - 26, y, x, y, 'rvar');
+// side view of a generic crossover, front to the right, wheels on y = 176
+function rvCarSide() {
+  return rvL(6, 176, 314, 176, 'rvg')
+    + '<path d="M28 158L24 128Q24 104 32 90Q38 81 52 80L176 78Q186 78 192 84L224 110L282 116Q294 118 295 131L294 150Q293 158 285 158L262 158A24 24 0 0 0 214 158L99 158A24 24 0 0 0 51 158Z" class="rvb"/>'
+    + '<path d="M44 106L50 89Q53 84 60 84L172 83Q180 83 185 88L211 108Z" class="rvw"/>' + rvR(117, 83, 5, 25, 'rvb0') + rvL(122, 110, 122, 150, 'rvd')
+    + [75, 238].map(x => `<circle cx="${x}" cy="156" r="19.5" class="rvt"/><circle cx="${x}" cy="156" r="8" class="rvh"/>`).join('')
+    + rvR(56, 74, 126, 4.5, 'rvr', 2);
+}
+const rvBarsSide = pads => RVX.map(x => `<path d="M${x - 5} 75L${x - 3.5} 68.5L${x + 3.5} 68.5L${x + 5} 75Z" class="rvbar"/>${rvR(x - 7, 64, 14, 4.5, 'rvbar', 1.8)}${pads ? rvR(x - 8, 60.6, 16, 3.4, 'rvpad', 1.3) : ''}`).join('');
+// the load from the side, standing on the pads (y0 = their top)
+function rvStackSide(P, y0) {
+  let s = '', top = y0;
+  P.forEach(q => {
+    let y = y0;
+    q.layers.forEach((L, i) => { const w = L.l * RVK, th = Math.max(5, L.h * RVK * 1.7); y -= th; s += rvR(RVC + q.dx * RVK - w / 2, y, w, th, i % 2 ? 'rvl2' : 'rvl1', 1); });
+    top = Math.min(top, y);
+  });
+  return { s, top };
+}
+// a ladder or a board from above
+function rvPieceTop(cx, cy, L, cls, k) {
+  const l = L.l * k, w = L.w * k, x0 = cx - l / 2, y0 = cy - w / 2, pw = 3.4;
+  if (!L.frame) return rvR(x0, y0, l, w, cls, 1);
+  return rvL(x0 + 1.5 + pw, y0 + w - pw, x0 + l - 1.5 - pw, y0 + pw, 'rvdi') + rvR(x0, y0, l, pw, cls) + rvR(x0, y0 + w - pw, l, pw, cls) + rvR(x0 + 1.5, y0, pw, w, cls) + rvR(x0 + l - 1.5 - pw, y0, pw, w, cls);
+}
+function roofFigs(R, c) {
+  const T = R.trips.find(t => t.roofPiles && t.roofPiles.length);
+  if (!T) return null;
+  const P = T.roofPiles.map(q => ({ at: q.at, layers: q.list.map(it => ({ it, l: it.dims[0], w: it.dims[1], h: it.dims[2], frame: it.type === 'frame' })) }));
+  const gx = [Math.min(...P.map(q => q.at.x)), Math.max(...P.map(q => q.at.x + q.at.w))], gy = [Math.min(...P.map(q => q.at.y)), Math.max(...P.map(q => q.at.y + q.at.h))];
+  P.forEach(q => { q.dx = P.length > 1 ? q.at.x + q.at.w / 2 - (gx[0] + gx[1]) / 2 : 0; q.dy = P.length > 1 ? q.at.y + q.at.h / 2 - (gy[0] + gy[1]) / 2 : 0; });
+  const P0 = P[0], many = P.some(q => q.layers.length > 1), name = L => lc1(L.it.name);
+  const kg = Math.max(...R.trips.map(t => t.roofKg || 0));
+  const strap = Math.max(2.5, Math.ceil(Math.max(...T.roofPiles.map(q => (q.at.h + 2 * q.h + 900) / 1000)) * 2) / 2);
+  const figs = [];
+
+  // 1 pads on the bars
+  let s = rvCarSide() + rvBarsSide(true) + rvFront(306, 16);
+  s += rvT(119, 30, 'old carpet, a towel', 'lbl', 'middle') + rvT(119, 44, 'or foam pipe lagging', 'lbl', 'middle');
+  s += rvArrow(108, 49, 93, 58, 'rvar') + rvArrow(130, 49, 145, 58, 'rvar');
+  figs.push({ cap: 'Pad both roof bars.', svg: rvSvg(320, 190, s, 'Side view of the car with padding on both roof bars') });
+
+  // 2 the stack from above
+  const lines = P0.layers.map((L, i) => `${P0.layers.length > 1 ? (i ? 'on top: ' : 'bottom: ') : ''}${name(L)}, ${cm(L.w)} cm`);
+  if (P.length > 1) lines.push(`and ${P.length - 1} more ${P.length > 2 ? 'stacks' : 'stack'} beside it, the same way`);
+  const H2 = 168 + lines.length * 17;
+  s = '<path d="M44 39H262Q295 39 295 72V118Q295 151 262 151H44Q25 151 25 132V58Q25 39 44 39Z" class="rvb"/>';
+  s += '<path d="M190 46Q206 44 222 48V142Q206 146 190 144Z" class="rvw"/><path d="M50 46Q42 47 36 50V140Q42 143 50 144Z" class="rvw"/>';
+  s += '<path d="M214 39L220 30L231 30L227 39Z" class="rvb"/><path d="M214 151L220 160L231 160L227 151Z" class="rvb"/>';
+  s += rvR(56, 47.6, 126, 3.6, 'rvr', 1.5) + rvR(56, 138.8, 126, 3.6, 'rvr', 1.5);
+  RVX.forEach(x => { s += rvR(x - 2.8, 44, 5.6, 102, 'rvbar', 1.5) + rvR(x - 4.5, 45.5, 9, 7, 'rvbar', 1) + rvR(x - 4.5, 137.5, 9, 7, 'rvbar', 1); });
+  P.forEach(q => q.layers.forEach((L, i) => { s += rvPieceTop(RVC + q.dx * RVK, 95 + q.dy * RVK, L, i % 2 ? 'rvl2' : 'rvl1', RVK); }));
+  P0.layers.forEach((L, i) => { const l = L.l * RVK, w = L.w * RVK; s += rvBadge(RVC + P0.dx * RVK - l / 2 + 24 + i * 26, 95 + P0.dy * RVK + (i ? -w / 2 + 1.7 : w / 2 - 1.7), i + 1); });
+  s += rvFront(306, 18);
+  lines.forEach((t, i) => { s += (i < P0.layers.length ? rvBadge(32, 172 + i * 17, i + 1) : '') + rvT(46, 176.5 + i * 17, t, 'lbl'); });
+  figs.push({ cap: P0.layers.length > 1 ? 'Biggest piece at the bottom, centred on the roof and square to the car.' : 'Centred on the roof and square to the car.', svg: rvSvg(320, H2, s, 'The roof from above with the load on both bars') });
+
+  // 3 tie the stack together
+  if (many) {
+    const L0 = Math.max(...P0.layers.map(L => L.l)), k3 = 250 / L0, x0 = 35;
+    let y = 122;
+    s = '';
+    P0.layers.forEach((L, i) => {
+      const w = L.l * k3, th = Math.max(11, L.h * k3 * 1.25), xa = x0 + (250 - w) / 2;
+      y -= th;
+      s += rvR(xa, y, w, th, i % 2 ? 'rvl2' : 'rvl1', 1.5) + rvBadge(20, y + th / 2, i + 1);
+    });
+    const top = y;
+    [0.12, 0.88].forEach(f => { s += rvR(x0 + 250 * f - 4, top - 5, 8, 122 - top + 10, 'rvs', 1.5); });
+    s += rvT(160, top - 34, 'a strap or stretch wrap round both ends', 'lbl', 'middle');
+    s += rvArrow(118, top - 27, x0 + 250 * 0.12 + 6, top - 7, 'rvar') + rvArrow(202, top - 27, x0 + 250 * 0.88 - 6, top - 7, 'rvar');
+    figs.push({ cap: 'Tie the pieces together at both ends first, so they can’t slide over each other.', svg: rvSvg(320, 140, s, 'The stack from the side, tied together at both ends') });
+  }
+
+  // 4 a strap at each bar
+  s = rvCarSide() + rvBarsSide(true);
+  const st = rvStackSide(P, 60.6);
+  s += st.s;
+  RVX.forEach(x => { s += rvR(x - 2.4, st.top - 2, 4.8, 70.8 - st.top, 'rvs', 1) + rvR(x + 2.6, (st.top + 60.6) / 2 - 3.5, 5, 7, 'rvk', 1); });
+  s += rvT(119, 26, `${pl(2 * P.length, 'strap')}, ${strap} m or longer`, 'lbl', 'middle');
+  s += rvArrow(104, 32, RVX[0] + 1, st.top - 4, 'rvar') + rvArrow(134, 32, RVX[1] - 1, st.top - 4, 'rvar');
+  s += rvFront(306, 16);
+  figs.push({ cap: 'One cam-buckle strap at each bar.', svg: rvSvg(320, 190, s, 'Side view: one strap at each roof bar') });
+
+  // 5 how each strap goes round, looking at one bar from the front of the car
+  const K = Math.min(0.2, 200 / Math.max(1100, ...P.map(q => Math.abs(q.dy) * 2 + q.layers[0].w))), cx = 160, pads = 131, Ls = P.map(q => ({ q, x: cx + q.dy * K }));
+  s = rvT(14, 18, 'One bar, seen from the front of the car', 'lbm');
+  s += '<path d="M8 214L12 196Q18 182 44 180Q160 168 276 180Q302 182 308 196L312 214Z" class="rvb"/><path d="M40 214L46 196Q160 184 274 196L280 214Z" class="rvw"/>';
+  s += rvR(28, 170, 22, 10, 'rvr', 2) + rvR(270, 170, 22, 10, 'rvr', 2);
+  s += '<path d="M33 170L36 142L44 142L47 170Z" class="rvbar"/><path d="M273 170L276 142L284 142L287 170Z" class="rvbar"/>';
+  s += rvR(24, 134, 272, 8, 'rvbar', 3);
+  let lo = 999, hi = 0, topF = pads;
+  const tops = [];
+  Ls.forEach(({ q, x }) => {
+    let y = pads;
+    const ws = q.layers.map(L => L.w * K);
+    s += rvR(x - ws[0] / 2 - 6, pads, ws[0] + 12, 3, 'rvpad', 1);
+    q.layers.forEach((L, i) => {
+      const w = ws[i], th = Math.max(9, L.h * K), e = Math.min(9, w / 4);
+      y -= th;
+      s += rvR(x - w / 2, y, w, th, i % 2 ? 'rvl2' : 'rvl1', 1);
+      if (L.frame) s += rvR(x - w / 2, y, e, th, 'rvl3') + rvR(x + w / 2 - e, y, e, th, 'rvl3');
+      tops.push([x - w / 2, x + w / 2, y]);
+    });
+    lo = Math.min(lo, x - ws[0] / 2); hi = Math.max(hi, x + ws[0] / 2); topF = Math.min(topF, y);
+  });
+  const g = 2.6, tw = tops.find(e => e[2] === topF), ys = Math.min(pads - 8, topF + 15);
+  const loop = `M${n1(tw[0] - g)} ${n1(topF - g)}L${n1(tw[1] + g)} ${n1(topF - g)}L${n1(hi + g)} ${n1(ys)}L${n1(hi + g)} 146.5L${n1(lo - g)} 146.5L${n1(lo - g)} ${n1(ys)}Z`;
+  s += `<path d="${loop}" class="rvsl rvso"/><path d="${loop}" class="rvsl rvsi"/>`;
+  const by = (ys + pads) / 2 + 1;
+  s += rvR(hi + g - 6, by - 7, 12, 14, 'rvk', 2) + rvL(hi + g - 3, by - 3, hi + g + 3, by - 3, 'rvld');
+  s += rvT(cx, topF - 12, 'over the load', 'lbl', 'middle');
+  s += rvT(cx, 168, 'under the bar', 'lbl', 'middle') + rvArrow(cx, 156, cx, 151, 'rvar');
+  s += rvT(306, by - 34, 'buckle', 'lbl', 'end') + rvArrow(292, by - 28, hi + g + 7, by - 6, 'rvar');
+  s += rvT(18, 128, 'foot', 'lbm') + rvArrow(28, 133, 37, 150, 'rvar');
+  figs.push({ cap: 'Each strap goes over the load and under the bar, between the bar’s feet. Buckle at the side: pull it tight by hand, then tie off the loose end.', svg: rvSvg(320, 214, s, 'One roof bar seen from the front, with the strap looped over the load and under the bar') });
+
+  // 6 push test
+  const kf = 0.075, wq = P0.layers.map(L => L.w * kf);
+  let car = '<path d="M90 160L92 121Q94 112 104 110L216 110Q226 112 228 121L230 160Q230 166 224 166L96 166Q90 166 90 160Z" class="rvb"/>';
+  car += '<path d="M104 110L112 78Q114 71 122 71L198 71Q206 71 208 78L216 110Z" class="rvb"/><path d="M110 106L116 80Q118 75 124 75L196 75Q202 75 204 80L210 106Z" class="rvw"/>';
+  car += rvR(94, 100, 10, 7, 'rvb', 2) + rvR(216, 100, 10, 7, 'rvb', 2) + rvR(100, 126, 20, 7, 'rvh', 2) + rvR(200, 126, 20, 7, 'rvh', 2);
+  car += rvR(96, 152, 16, 28, 'rvt', 4) + rvR(208, 152, 16, 28, 'rvt', 4);
+  car += rvR(114, 66, 8, 5, 'rvr', 1.5) + rvR(198, 66, 8, 5, 'rvr', 1.5) + rvR(110, 61, 100, 4.5, 'rvbar', 1.8);
+  let yy = 61;
+  P0.layers.forEach((L, i) => { const th = Math.max(7, L.h * kf * 1.8); yy -= th; car += rvR(160 - wq[i] / 2, yy, wq[i], th, i % 2 ? 'rvl2' : 'rvl1', 1); });
+  car += rvR(160 - wq[0] / 2 - 2.6, yy - 2.4, 3, 66.5 - yy + 2.4, 'rvs', 1) + rvR(160 + wq[0] / 2 - 0.4, yy - 2.4, 3, 66.5 - yy + 2.4, 'rvs', 1);
+  s = rvL(6, 180, 314, 180, 'rvg') + `<g opacity=".35">${car.replace(/class="rv[a-z0-9]+"/g, 'class="rvgh"')}</g>` + `<g transform="rotate(-3.5 96 180)">${car}</g>`;
+  s += rvT(300, 34, 'push', 'lbl', 'end') + rvArrow(296, 44, 198, 44, 'rvar');
+  s += rvT(20, 34, 'the whole car', 'lbl') + rvT(20, 48, 'rocks with it', 'lbl');
+  s += '<path d="M74 70Q66 84 70 100" class="rvar"/>' + rvArrow(70.6, 94, 70, 101, 'rvar');
+  figs.push({ cap: 'Push the load sideways: the whole car should rock with it. If the load slides on the bars, tighten again.', svg: rvSvg(320, 190, s, 'Front view: pushing the load rocks the whole car') });
+
+  // 7 long loads only: ropes front and back
+  s = rvCarSide() + rvBarsSide(true);
+  s += rvR(RVC - 98, 54.4, 196, 6.2, 'rvl1', 1);
+  RVX.forEach(x => { s += rvR(x - 2.2, 52.4, 4.4, 18, 'rvs', 1); });
+  s += `<path d="M${RVC + 96} 58Q${RVC + 140} 96 289 148" class="rvrope"/><path d="M${RVC - 96} 58Q${RVC - 106} 100 29 148" class="rvrope"/>`;
+  s += rvT(RVC, 40, 'a load past the windscreen', 'lbl', 'middle') + rvT(306, 38, 'rope to a strong', 'lbm', 'end') + rvT(306, 51, 'point underneath', 'lbm', 'end');
+  s += rvFront(306, 16);
+  figs.push({ cap: 'Only if something reaches past the windscreen: a rope from each end to a strong point under the front and the back.', svg: rvSvg(320, 190, s, 'Side view: a long load roped to the front and the back of the car') });
+
+  return {
+    head: `You need ${pl(2 * P.length, 'cam-buckle strap')} at least ${strap} m long and something soft for the bars. Roof load ${Math.round(kg)} of ${c.rkg} kg; the limit usually includes the bars.`,
+    figs,
+    donts: ['No bungee cords to hold it down: they stretch and let the load lift.', 'Ratchet strap? Stop as soon as it is snug, or it can crack a frame or bend a bar.', 'Drive gently, keep off the motorway, and re-tighten after the first few kilometres.'],
+  };
 }
 function renderRoofHelp(M) {
   const host = $('#roofhelp');
   if (!host) return;
-  const tips = M.car ? roofAdvice(M.car, M.p.car) : null;
-  host.hidden = !tips;
-  host.innerHTML = tips ? `<h3>Tying it to the roof</h3><p class="hint">For two parallel roof bars.</p><ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
-}
-
-/* ---------- light and dark ---------- */
-const TKEY = 'lshelf-theme';
-function setTheme(v, save) {
-  const R = document.documentElement;
-  if (v === 'light' || v === 'dark') R.dataset.theme = v; else { v = 'auto'; delete R.dataset.theme; }
-  $$('#seg-theme button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === v)));
-  if (save) { try { localStorage.setItem(TKEY, v); } catch (e) { /* storage unavailable */ } }
-}
-function bindTheme() {
-  let v = 'auto';
-  try { v = localStorage.getItem(TKEY) || 'auto'; } catch (e) { v = 'auto'; }
-  setTheme(v, false);
-  $('#seg-theme').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.v, true); });
+  const F = M.car ? roofFigs(M.car, M.p.car) : null;
+  host.hidden = !F;
+  host.innerHTML = F ? `<h3>Tying it to the roof</h3><p class="rhead">${esc(F.head)}</p><div class="rfigs">${F.figs.map((f, i) => `<figure class="rfig">${f.svg}<figcaption><b>${i + 1}</b>${esc(f.cap)}</figcaption></figure>`).join('')}</div><ul class="rdont">${F.donts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
 }
 
 /* ---------- PDF export ---------- */
@@ -2987,8 +3134,28 @@ async function buildPdf(say) {
       }
       y += 3;
     }
-    const tips = roofAdvice(R, c);
-    if (tips) { h2('Tying it to the roof', 40); para('For two parallel roof bars.', { size: 8.8, col: MUT, after: 2 }); bullets(tips, { size: 9.2 }); }
+    const F = roofFigs(R, c);
+    if (F) {
+      say('Drawing the roof straps…'); await tick();
+      h1('Tying it to the roof');
+      para(F.head, { size: 9, col: MUT, after: 3 });
+      const cw2 = (CW - 8) / 2, ims = [];
+      for (const f of F.figs) { const box = document.createElement('div'); tmp.appendChild(box); box.innerHTML = f.svg; ims.push(await rasterSvg(box.firstElementChild, 3)); }
+      for (let i = 0; i < F.figs.length; i += 2) {
+        const cells = [i, i + 1].filter(j => j < F.figs.length).map(j => { const im = ims[j], h = im ? cw2 * im.h / im.w : 0; return { j, im, h, cap: wrap(F.figs[j].cap, cw2 - 7, 9) }; });
+        const hh = Math.max(...cells.map(cc => cc.h + 3 + cc.cap.length * LH(9)));
+        room(hh + 4);
+        cells.forEach((cc, k) => {
+          const x = ML + k * (cw2 + 8);
+          if (cc.im) { doc.addImage(cc.im.url, 'JPEG', x, y, cw2, cc.h); doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.rect(x, y, cw2, cc.h); }
+          doc.setFillColor(...TAPE); doc.circle(x + 2.4, y + cc.h + 3.6, 2.4, 'F');
+          font(8, 'bold'); doc.text(String(cc.j + 1), x + 2.4, y + cc.h + 4.7, { align: 'center' });
+          font(9); cc.cap.forEach((l, n) => doc.text(l, x + 7, y + cc.h + 4.6 + n * LH(9)));
+        });
+        y += hh + 7;
+      }
+      bullets(F.donts, { size: 9.2 });
+    }
 
     /* contents on the cover, page numbers on every page */
     const n = doc.getNumberOfPages();
@@ -3064,7 +3231,6 @@ async function copyCut() {
   catch (e) { ta.hidden = false; ta.value = txt; ta.focus(); ta.select(); msg.textContent = 'Copying is blocked here: the text is selected below, press Ctrl+C or Cmd+C.'; }
 }
 function bind() {
-  bindTheme();
   ['#pdf', '#pdf2'].forEach(sel => { const b = $(sel); if (b) b.addEventListener('click', exportPdf); });
   $$('[data-view]').forEach(b => b.addEventListener('click', () => { pressView(b.dataset.view); if (V3) V3.view(b.dataset.view); }));
   if (V3) V3.onManual(() => { $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', 'false')); });
