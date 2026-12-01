@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Room Shelving</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday DIY build plan: practical, exact, calm
+   IDEA a carpenter's tape measure laid on a workshop plan: yellow tape, graphite lines, red pencil marks
+   PICTURE the live 3D room with the L-shelves, scrubbable level by level as it gets built
+   COLOUR white or graphite ground, tape yellow #f3c623 title field, graphite ink, carpenter red #c4331f for marks and dimensions
+   TYPE Barlow Condensed 700 for titles and figures, Barlow for text
+   LAYOUT laptop: yellow strip with title and figures; sticky 3D view beside the controls; drawings, cut list, build steps below. Phone: title, 3D, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191c,#ebe9e4);--mut:light-dark(#5a5f66,#a3a7ac);--line:light-dark(#dcdbd6,#2e3237);--soft:light-dark(#f5f4f0,#1a1d21);--view:light-dark(#ebeae5,#1c1f24);--tape:#f3c623;--tapeink:#17191c;--red:light-dark(#c4331f,#ff7b66);--wood:light-dark(#e8cf9e,#a98856);--wood2:light-dark(#d4ae72,#8a6b3f);--bat:light-dark(#efdcb4,#7e6741);--post:light-dark(#3a3e45,#d3d6da);--wall:light-dark(#d8d5ce,#363a40);--brace:light-dark(#2f6fd6,#7da4ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.2vw,48px);font-weight:700}
+h2{font-size:clamp(28px,3vw,38px);font-weight:700;margin-bottom:14px}
+h3{font-size:21px;font-weight:700}
+p{margin:0 0 10px}
+a{color:inherit}
+#probe{position:absolute;width:0;height:0;overflow:hidden;background:var(--view)}
+.top{background:var(--tape);color:var(--tapeink);position:relative;padding-block:clamp(18px,2.6vw,30px) clamp(30px,3.4vw,40px)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:13px;background:repeating-linear-gradient(90deg,var(--tapeink) 0 1px,transparent 1px 8px) left bottom/100% 6px no-repeat,repeating-linear-gradient(90deg,var(--tapeink) 0 2px,transparent 2px 40px) left bottom/100% 9px no-repeat,repeating-linear-gradient(90deg,var(--tapeink) 0 2px,transparent 2px 80px) left bottom/100% 13px no-repeat;opacity:.8}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end}
+.sub{margin:8px 0 0;max-width:62ch;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(4,auto);gap:10px 26px}
+.fg b{display:block;font:700 34px/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.fg span{display:block;font-size:14px;line-height:1.25;max-width:13ch;margin-top:3px}
+.secnav{display:flex;gap:8px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.secnav a{flex:none;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:inline-flex;align-items:center}
+.secnav a:hover{border-color:var(--ink)}
+@media(min-width:900px){.secnav{position:sticky;top:0;z-index:20}}
+.app{padding-top:18px}
+.app>.in{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;align-items:start}
+.viewer{position:sticky;top:72px}
+.cv{position:relative;height:clamp(420px,calc(100vh - 250px),720px);background:var(--view);border-radius:10px;overflow:hidden;touch-action:none}
+.cv canvas.gl{display:block;width:100%;height:100%;cursor:grab}
+.lbls{position:absolute;inset:0;pointer-events:none;z-index:1}
+.tbar{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;z-index:3;pointer-events:none}
+.tb{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+.tb button{font:600 15px Barlow,sans-serif;min-height:40px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);cursor:pointer}
+.tb button:hover{border-color:var(--ink)}
+.tb button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.leg{position:absolute;left:8px;bottom:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;z-index:3;pointer-events:none}
+.leg>*{pointer-events:auto}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);padding:5px 10px;border-radius:999px}
+.key:empty{display:none}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tip{position:absolute;z-index:4;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:8px 11px;border-radius:8px;max-width:250px}
+.tip b{font-weight:600}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut)}
+.lb{font:600 13px Barlow,sans-serif;color:var(--tapeink);background:var(--tape);padding:1px 7px;border-radius:5px;white-space:nowrap}
+.lb.lv{background:var(--ink);color:var(--bg)}
+.lb.bc{background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);font-weight:500}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg);gap:2px}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:999px;font:500 15px Barlow,sans-serif;color:var(--ink);min-height:36px;cursor:pointer}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+.stepper{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-top:10px}
+.st-t{grid-column:1/-1;font-size:16px;line-height:1.3}
+.st-t b{font-weight:600;margin-right:6px;white-space:nowrap}
+#st-text{margin:4px 0 0;color:var(--mut);font-size:15px;line-height:1.45;min-height:4.4em}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font:600 24px/1 Barlow,sans-serif;color:var(--ink);cursor:pointer}
+.ib:disabled{opacity:.35;cursor:default}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;grid-column:1/-1}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--tape);border:2px solid var(--tapeink);margin-top:-9px;cursor:pointer}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--tape);border:2px solid var(--tapeink);cursor:pointer}
+.stepper input[type=range]{grid-column:auto}
+input[type=number],select,textarea{font:inherit;font-size:16px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input[type=number]{width:5.4em;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink);margin:0;flex:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.panel{display:grid;gap:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h3{margin-bottom:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;margin:6px 0}
+.row label{font-weight:500}
+output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk{display:flex;gap:10px;align-items:center;margin:10px 0 2px;min-height:32px;flex-wrap:wrap}
+.unit{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid3 label{display:grid;gap:4px;font-weight:500}
+.grid3 input{width:100%}
+.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.sm{min-height:38px;padding:6px 13px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{font:500 14px Barlow,sans-serif;min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tapewrap{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:start}
+#tape{width:100%;height:430px;display:block;touch-action:pan-y;user-select:none}
+#tape .tp{fill:var(--tape);stroke:color-mix(in srgb,var(--tapeink) 40%,transparent)}
+#tape .tk{stroke:var(--tapeink);stroke-width:1}
+#tape text{stroke:none}
+#tape .tn{font:600 13px Barlow,sans-serif;fill:var(--tapeink)}
+#tape .tr{fill:#c4331f}
+#tape .ceil{stroke:var(--mut);stroke-dasharray:5 4}
+#tape .tc,#tape .to{font:13px Barlow,sans-serif;fill:var(--mut)}
+#tape .hd{cursor:ns-resize;touch-action:none;outline:none}
+#tape .hb{fill:var(--ink)}
+#tape .hp{fill:var(--ink)}
+#tape .ht{font:600 13px Barlow,sans-serif;fill:var(--bg)}
+#tape .hd:hover .hp,#tape .hd:focus-visible .hp,#tape .hd.on .hp{fill:var(--red)}
+#tape .hd:hover .hb,#tape .hd:focus-visible .hb,#tape .hd.on .hb{fill:var(--red)}
+.lvr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.lvr label{font-weight:600;font-size:15px;white-space:nowrap}
+.lvr .lvo{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.lvr input{width:4.2em}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 20px/1 Barlow,sans-serif;cursor:pointer}
+.x:disabled{opacity:.35;cursor:default}
+#addlv{margin-top:10px;width:100%}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.warns{border-color:var(--red)}
+.warns p{margin:0 0 6px;font-size:15px;display:flex;gap:8px}
+.warns p::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:8px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px 34px}
+.notes div{border-top:1px solid var(--ink);padding-top:10px}
+.notes h3{margin-bottom:6px}
+.notes p{font-size:16px}
+.draws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.dfig{margin:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.dfig figcaption{font-weight:600;margin-bottom:2px}
+.dfig .cap2{font-size:14px;color:var(--mut);margin:0 0 6px}
+.dfig svg,.sheet svg{display:block;max-width:100%}
+.dkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin-top:12px}
+.dkey i{display:inline-block;width:18px;height:11px;margin-right:6px;vertical-align:-1px;border:1px solid var(--ink)}
+svg .wl{fill:var(--wall)}
+svg .bgw{fill:var(--soft)}
+svg .bd{fill:var(--wood);stroke:var(--ink);stroke-width:1}
+svg .bde{fill:var(--wood2);stroke:var(--ink);stroke-width:.8}
+svg .bat,svg .secx{fill:var(--bat);stroke:var(--ink);stroke-width:.8}
+svg .pst{fill:var(--post)}
+svg .pstr{fill:var(--post);opacity:.3}
+svg .brl{stroke:var(--brace);stroke-width:4;stroke-linecap:round;opacity:.85}
+svg .pnl{fill:var(--brace);fill-opacity:.25;stroke:var(--brace);stroke-width:1.2}
+svg .rgx{fill:var(--brace);fill-opacity:.3;stroke:var(--brace);stroke-width:1.2}
+svg .rgl{stroke:var(--brace);stroke-width:1}
+svg .hid{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:5 4;opacity:.7}
+svg .hidl{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:3 3}
+svg .hz{stroke:var(--ink);stroke-width:1}
+svg .hl{stroke:var(--mut);stroke-width:1.2}
+svg .fl{stroke:var(--ink);stroke-width:2}
+svg .cl{stroke:var(--mut);stroke-width:1;stroke-dasharray:6 5}
+svg .dl,svg .ext{stroke:var(--red);stroke-width:1}
+svg .tk{stroke:var(--red);stroke-width:1.6}
+svg .ol{stroke:var(--mut);stroke-width:1}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+svg .dt{fill:var(--red);font:600 13px Barlow,sans-serif}
+svg .lbl{fill:var(--ink);font:600 13px Barlow,sans-serif}
+svg .lbm,svg .om{fill:var(--mut);font:13px Barlow,sans-serif}
+svg .shb{stroke:var(--ink);stroke-width:1}
+svg .pc{stroke:var(--ink);stroke-width:1}
+svg .pcA{fill:#e8cf9e}
+svg .pcB{fill:#d4ae72}
+svg .pcN{fill:#c9d7f5}
+svg .pct,svg .pcd{stroke:none;fill:#17191c}
+svg .pct{font:700 17px 'Barlow Condensed',sans-serif}
+svg .pcd{font:500 13px Barlow,sans-serif}
+.cut{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px 34px;margin-bottom:22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .sm{font-size:13px;color:var(--mut)}
+tr.best td{font-weight:600}
+.tag{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 6px;border-radius:5px;font:700 16px 'Barlow Condensed',sans-serif;color:#17191c}
+.tag.A{background:#e8cf9e}.tag.B{background:#d4ae72}.tag.N,.tag.X,.tag.R{background:#2f6fd6;color:#fff}.tag.C,.tag.D{background:#f3c623}.tag.E,.tag.F{background:#d23a2c;color:#fff}.tag.P{background:#3a3e45;color:#fff}.tag.G{background:#e8833a;color:#17191c}
+.mat{font-size:14px;color:var(--mut);margin:6px 0 0}
+.copyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 22px}
+#copied{color:var(--mut);font-size:15px}
+#cuttxt{width:100%;min-height:200px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-bottom:18px}
+.sub3{margin:26px 0 10px}
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.sheet{margin:0}
+.sheet figcaption{font-size:15px;margin-bottom:6px}
+.bars{display:grid;gap:6px;max-width:900px}
+.bar{display:grid;grid-template-columns:26px minmax(0,1fr) 124px;gap:8px;align-items:center;font-size:14px}
+.btw{display:flex}
+.bar .bl{color:var(--mut);text-align:right}
+.bt{display:flex;height:28px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--mut) 35%,transparent) 5px 6px)}
+.sg{display:grid;place-items:center;font:700 14px 'Barlow Condensed',sans-serif;color:#17191c;border-right:2px solid var(--bg);overflow:hidden;white-space:nowrap}
+.sg.P{background:#9aa0a8}.sg.X,.sg.R{background:#9fbaf0}.sg.C,.sg.D{background:#f3c623}.sg.E,.sg.F{background:#e9806f}.sg.G{background:#f2b27e}
+.bo{color:var(--mut);white-space:nowrap;text-align:right}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px 34px;align-items:start}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:22px;max-width:900px}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px 14px}
+.steps>li::before{content:counter(s);grid-row:1/span 4;width:40px;height:40px;border-radius:50%;background:var(--tape);color:var(--tapeink);display:grid;place-items:center;font:700 22px 'Barlow Condensed',sans-serif}
+.steps h3{margin:6px 0 4px}
+.steps .btn{justify-self:start;margin-top:4px}
+.aside h3{margin:0 0 6px}
+.aside ul{margin:0 0 16px;padding-left:20px}
+.aside li{margin-bottom:4px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer p{max-width:90ch}
+.lead{max-width:78ch;color:var(--mut);margin:0 0 16px}
+.lead b{color:var(--ink);font-weight:600}
+.joints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:18px}
+.jc{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.jc p{font-size:15px;margin:0}
+.jsv svg{display:block;max-width:100%;height:auto}
+.jc .btn{align-self:flex-start;margin-top:auto}
+.sckey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:0 0 14px}
+.sckey i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+svg .jw{fill:var(--bat);stroke:var(--ink);stroke-width:1}
+svg .jp{fill:color-mix(in srgb,var(--bat) 72%,var(--post));stroke:var(--ink);stroke-width:1}
+svg .jb{fill:var(--wood);stroke:var(--ink);stroke-width:1}
+svg .jx{fill:color-mix(in srgb,var(--bat) 65%,var(--brace));stroke:var(--ink);stroke-width:1}
+svg .jxd{fill:color-mix(in srgb,var(--brace) 20%,transparent);stroke:var(--brace);stroke-width:1.2;stroke-dasharray:4 3}
+svg .jxl{stroke:var(--brace);stroke-width:4;stroke-linecap:round;opacity:.7}
+svg .jgl{stroke:#c98a1b;stroke-width:2.4;stroke-dasharray:3 2}
+svg .js{stroke:var(--sc);stroke-width:2.6;stroke-linecap:round}
+svg .jhd{stroke:var(--sc);stroke-width:3.4;stroke-linecap:round}
+svg .jhf{fill:var(--sc)}
+svg .jcr{stroke:#fff;stroke-width:1.1}
+svg .jbk{fill:none;stroke:var(--ink);stroke-width:1}
+svg .zoom{fill:none;stroke:var(--red);stroke-width:1.2;stroke-dasharray:3 2}
+svg .zoomf{fill:none;stroke:var(--red);stroke-width:1.4}
+svg .plg{fill:#9aa0a8;stroke:var(--ink);stroke-width:.8}
+.carwrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+.carset{display:grid;gap:14px}
+.carout h3{margin-bottom:8px}
+tr.nofit td{color:var(--red)}
+.trip{border-top:1px solid var(--ink);padding-top:12px;margin-top:22px}
+.trip h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.trip .kg{font:600 15px Barlow,sans-serif;color:var(--mut)}
+.tripl{margin:6px 0 10px;padding-left:20px}
+.tripl li{margin-bottom:3px}
+.tripsv svg{display:block;max-width:100%;height:auto}
+.tripn{margin:6px 0 12px;padding-left:12px;font-size:13px;line-height:1.45;color:var(--mut)}
+.warnp{color:var(--red);font-weight:500;margin-top:14px}
+svg .carb{fill:var(--bg);stroke:var(--ink);stroke-width:1.4}
+svg .carf{fill:color-mix(in srgb,var(--soft) 55%,var(--line));stroke:var(--mut);stroke-width:1}
+svg .cars{fill:var(--line);stroke:var(--mut);stroke-width:1}
+svg .cdash{stroke:var(--ink);stroke-width:2}
+svg .carr{fill:none;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:6 4}
+svg .cpb{fill:var(--wood);stroke:var(--ink);stroke-width:1}
+svg .cpf{fill:color-mix(in srgb,var(--brace) 30%,var(--bat));stroke:var(--ink);stroke-width:1}
+svg .cpt{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:5 4}
+svg .cps{fill:color-mix(in srgb,#9aa0a8 55%,transparent);stroke:var(--ink);stroke-width:1}
+svg .cpd{stroke:color-mix(in srgb,var(--brace) 55%,var(--bat));stroke-width:10;stroke-linecap:round;opacity:.85}
+svg .cpl{fill:var(--ink);font:600 12px Barlow,sans-serif}
+svg .cptag{fill:var(--bg);opacity:.92}
+svg .cpl{stroke:none}
+@media(max-width:900px){.carwrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.app>.in{grid-template-columns:minmax(0,1fr)}.viewer{position:relative;top:0}.cv{height:min(64vh,540px)}.panel{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}}
+@media(max-width:760px){.top .in{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#car table th:nth-child(4),#car table td:nth-child(4){display:none}#car td.n{white-space:normal}.cv{height:clamp(380px,112vw,520px)}.tb button{min-height:36px;padding:5px 10px;font-size:14px}table{font-size:14px}th,td{padding:7px 5px}.fg b{font-size:30px}#st-text{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<i id="probe" aria-hidden="true"></i>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1 id="h-title">Storage room L-shelves</h1>
+      <p class="sub" id="h-sub">Freestanding, nothing fixed to the walls: 60 cm shelves across the back, 40 cm down the left side, 80 cm walkway on the right. Room 125 × 200 × 220 cm.</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+</header>
+<nav class="secnav" aria-label="Sections"><a href="#plan3d">3D planner</a><a href="#why">Why this layout</a><a href="#drawings">Drawings</a><a href="#cutlist">Cut list</a><a href="#build">How to build</a><a href="#screws">Screws</a><a href="#car">By car</a></nav>
+
+<main>
+<div class="band app" id="plan3d">
+ <div class="in">
+  <section class="viewer" aria-label="3D view of the shelving">
+    <div class="cv" id="cv">
+      <div class="tbar">
+        <div class="tb" role="toolbar" aria-label="Camera">
+          <button data-view="iso" aria-pressed="true">3D</button><button data-view="door" aria-pressed="false">Door</button><button data-view="plan" aria-pressed="false">Top</button><button data-view="back" aria-pressed="false">Back</button><button data-view="side" aria-pressed="false">Side</button>
+        </div>
+        <div class="tb" role="toolbar" aria-label="Show in the view">
+          <button id="t-dims" aria-pressed="true">Sizes</button><button id="t-boxes" aria-pressed="false">Boxes</button><button id="t-person" aria-pressed="true">Person</button><button id="t-screws" aria-pressed="false">Screws</button>
+        </div>
+      </div>
+      <div class="leg">
+        <div class="seg" id="seg-color" role="radiogroup" aria-label="Colour the parts by"><button role="radio" data-v="wood">Wood</button><button role="radio" data-v="parts">Parts</button><button role="radio" data-v="reach">Reach</button></div>
+        <div class="key" id="key"></div>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+      <p class="nogl" id="nogl" hidden>The 3D view needs WebGL, which this browser has turned off. The drawings, cut list and build steps below still work.</p>
+    </div>
+    <div class="stepper">
+      <button class="ib" id="st-prev" aria-label="Previous build step">‹</button>
+      <input type="range" id="st-r" min="1" max="12" value="12" aria-label="Build step">
+      <button class="ib" id="st-next" aria-label="Next build step">›</button>
+      <div class="st-t" aria-live="polite"><b id="st-n">Step 12 of 12</b><span id="st-title">Finished</span></div>
+    </div>
+    <p id="st-text">Drag to orbit, scroll or pinch to zoom, right-drag to pan. Hover a part to see its size; scrub the slider to watch it go together.</p>
+  </section>
+
+  <aside class="panel" aria-label="Design controls">
+    <div class="card warns" id="warns" hidden></div>
+    <div class="card">
+      <h3>Shelf heights</h3>
+      <div class="chips" id="presets"></div>
+      <div class="tapewrap">
+        <svg id="tape" role="group" aria-label="Tape measure: drag a shelf to move it"></svg>
+        <div><div id="lvls"></div><button id="addlv" class="btn sm">Add a shelf</button></div>
+      </div>
+      <p class="hint">Drag a shelf on the tape or type its height. Numbers on the tape are the clear height at the front, from a shelf up to the rail of the next one.</p>
+    </div>
+    <div class="card">
+      <h3>Depths</h3>
+      <div class="row"><label for="in-Bd">Back shelves</label><output id="o-Bd" for="in-Bd"></output><input type="range" id="in-Bd" min="30" max="80" step="1"></div>
+      <div class="row"><label for="in-Sd">Side shelves</label><output id="o-Sd" for="in-Sd"></output><input type="range" id="in-Sd" min="20" max="60" step="1"></div>
+      <div class="row"><label for="in-y0">Gap at the door wall</label><output id="o-y0" for="in-y0"></output><input type="range" id="in-y0" min="0" max="60" step="1"></div>
+      <label class="chk"><input type="checkbox" id="in-mid">Mid post on the side run</label>
+      <label class="chk" id="row-endbr"><input type="checkbox" id="in-endbr">Diagonal braces at the two open ends</label>
+      <label class="chk"><input type="checkbox" id="in-tall">Tall bay by the door, no shelves below <span class="unit"><input type="number" id="in-tallTop" min="40" max="220" step="1" aria-label="Tall bay height in cm"> cm</span></label>
+    </div>
+    <div class="card">
+      <h3>Room</h3>
+      <div class="grid3">
+        <label for="in-W">Width<span class="unit"><input id="in-W" type="number" inputmode="numeric" min="80" max="400" step="1"> cm</span></label>
+        <label for="in-D">Depth<span class="unit"><input id="in-D" type="number" inputmode="numeric" min="100" max="500" step="1"> cm</span></label>
+        <label for="in-H">Height<span class="unit"><input id="in-H" type="number" inputmode="numeric" min="160" max="320" step="1"> cm</span></label>
+      </div>
+      <div class="row" style="margin-top:12px"><span>Fixing</span><div class="seg" id="seg-mode" role="radiogroup" aria-label="How the shelving is held up"><button role="radio" data-v="free">Freestanding</button><button role="radio" data-v="wall">On the walls</button></div></div>
+      <div class="row"><span>Side run on the</span><div class="seg" id="seg-side" role="radiogroup" aria-label="Wall for the side run"><button role="radio" data-v="left">left</button><button role="radio" data-v="right">right</button></div></div>
+    </div>
+    <div class="card">
+      <h3>Materials</h3>
+      <div class="row"><label for="in-board">Boards</label><select id="in-board"><option value="osb">OSB/3</option><option value="ply">Birch plywood</option><option value="pal">Melamine PAL</option></select></div>
+      <div class="row"><label for="in-T">Board thickness</label><select id="in-T"><option value="10">10 mm</option><option value="12">12 mm</option><option value="15">15 mm</option><option value="18">18 mm</option><option value="22">22 mm</option><option value="25">25 mm</option></select></div>
+      <div class="row"><label for="in-b">Battens</label><select id="in-b"><option value="22x46">22 × 46 strips</option><option value="24x48">24 × 48 strips</option><option value="40">40 × 40 planed</option><option value="45">45 × 45 planed</option><option value="50">50 × 50 planed</option></select></div>
+      <div class="row"><label for="in-sheet">Sheet size</label><select id="in-sheet"><option value="2500x1250">2500 × 1250</option><option value="2440x1220">2440 × 1220</option><option value="2800x2070">2800 × 2070</option><option value="1525x1525">1525 × 1525</option></select></div>
+      <div class="row"><label for="in-stock">Batten length</label><select id="in-stock"><option value="mix">Mix, least wood</option><option value="2000">2.0 m</option><option value="2400">2.4 m</option><option value="3000">3.0 m</option><option value="4000">4.0 m</option></select></div>
+    </div>
+    <div class="card">
+      <h3>View</h3>
+      <label class="chk"><input type="checkbox" id="in-xray">See-through walls</label>
+      <div class="row"><label for="in-person">Person for scale</label><span class="unit"><input type="number" id="in-person" min="140" max="210" step="1"> cm</span></div>
+      <button id="reset" class="btn sm" style="margin-top:8px">Reset to the recommended design</button>
+    </div>
+  </aside>
+ </div>
+</div>
+
+<section class="band" id="why" aria-labelledby="why-h">
+  <div class="in">
+    <h2 id="why-h">Why it is laid out this way</h2>
+    <div class="notes" id="notes">
+      <div><h3>Depths</h3><p>The back shelves are 60 cm deep: about as deep as you can still reach the back of, and they take 57 × 39 cm boxes lengthways. The side shelves are 40 cm and take the same boxes crossways.</p></div>
+      <div><h3>Heights</h3><p>The bottom shelf sits off the floor so things stay dry and you can mop under it, with a tall bay above it for bulky things.</p></div>
+      <div><h3>One set of levels</h3><p>Both legs of the L share the same heights, so each level is one continuous surface and one pencil line marks every rail.</p></div>
+      <div><h3>Structure</h3><p>Nothing is fixed to the walls. Posts carry everything to the floor, with a rail front and back under every shelf; diagonal braces behind the rear rails and in the two open ends stop it leaning.</p></div>
+      <div><h3>The corner</h3><p>Where the legs meet there is a blind corner on every level. Slide things into it from either leg.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="drawings" aria-labelledby="dr-h" style="background:var(--soft)">
+  <div class="in">
+    <h2 id="dr-h">Drawings</h2>
+    <div class="draws">
+      <figure class="dfig"><figcaption>Plan from above</figcaption><p class="cap2">Door at the bottom. Dashed: rails, cleats and bearers under the boards.</p><div class="dw" data-draw="plan"><svg id="d-plan" role="img" aria-label="Plan view of the shelving"></svg></div></figure>
+      <figure class="dfig"><figcaption>Back unit, seen from the door</figcaption><p class="cap2">Side run left out. Left: clear height at the front. Right: shelf tops from the floor.</p><div class="dw" data-draw="ea"><svg id="d-ea" role="img" aria-label="Elevation of the back unit"></svg></div></figure>
+      <figure class="dfig"><figcaption>Side run, seen from the walkway</figcaption><p class="cap2">Back unit cut through at the right. Bottom: post positions from the door wall.</p><div class="dw" data-draw="eb"><svg id="d-eb" role="img" aria-label="Elevation of the side run"></svg></div></figure>
+    </div>
+    <div class="dkey"><span><i style="background:var(--wood2)"></i>board edge</span><span><i style="background:var(--bat)"></i>rail or cleat</span><span><i style="background:var(--post);border-color:var(--post)"></i>post</span><span><i style="background:var(--post);border-color:var(--post);opacity:.3"></i>post behind</span><span><i style="background:var(--brace);border-color:var(--brace)"></i>brace or end rung</span><span><i style="background:none;border-style:dashed"></i>hidden under a board</span><span><i style="background:var(--wall);border-color:var(--wall)"></i>wall</span></div>
+  </div>
+</section>
+
+<section class="band" id="cutlist" aria-labelledby="cut-h">
+  <div class="in">
+    <h2 id="cut-h">Cut list</h2>
+    <div class="cut">
+      <div>
+        <h3>Boards</h3>
+        <div class="scroll"><table><thead><tr><th>Part</th><th></th><th class="n">Qty</th><th class="n">Size, mm</th></tr></thead><tbody id="tb-boards"></tbody></table></div>
+        <p class="mat" id="mat-boards"></p>
+      </div>
+      <div>
+        <h3>Battens</h3>
+        <div class="scroll"><table><thead><tr><th>Part</th><th></th><th class="n">Qty</th><th class="n">Length, mm</th></tr></thead><tbody id="tb-bat"></tbody></table></div>
+        <p class="mat" id="mat-bat"></p>
+      </div>
+    </div>
+    <div class="copyrow"><button class="btn" id="copy">Copy the cut list</button><span id="copied" aria-live="polite"></span></div>
+    <textarea id="cuttxt" hidden aria-label="Cut list as text" readonly></textarea>
+    <p class="mat" id="cut-warn" hidden></p>
+    <h3 class="sub3" id="sheets-h">Sheet layouts</h3>
+    <p class="mat" id="sheets-note"></p>
+    <div class="sheets" id="sheets"></div>
+    <div class="two" style="margin-top:28px">
+      <div>
+        <h3 id="bars-h">Batten cutting</h3>
+        <p class="mat" id="bars-note"></p>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div>
+        <h3>Which batten length to buy</h3>
+        <div class="scroll"><table><thead><tr><th>Length</th><th class="n">Battens</th><th class="n">Metres</th><th class="n">Offcut</th></tr></thead><tbody id="tb-stock"></tbody></table></div>
+        <h3 style="margin-top:24px">Which board thickness</h3>
+        <div class="scroll"><table><thead><tr><th>Thickness</th><th class="n">Bearers</th><th class="n">Extra batten, m</th><th class="n">Sag, mm</th></tr></thead><tbody id="tb-thk"></tbody></table></div>
+        <p class="mat" id="thk-note"></p>
+        <h3 style="margin-top:24px">Hardware</h3>
+        <div class="scroll"><table><thead><tr><th>Item</th><th class="n">Qty</th></tr></thead><tbody id="tb-hw"></tbody></table></div>
+        <p class="mat" id="hw-note">Counts include about 10% spare.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="build" aria-labelledby="build-h" style="background:var(--soft)">
+  <div class="in two">
+    <div>
+      <h2 id="build-h">How to build it</h2>
+      <p id="build-lead">Work from the floor up. The end ladders go up first and stand on their own; then each level gets its rails all round, then its boards, before the next level's rails go on. That is what lets the long boards drop in from above.</p>
+      <ol class="steps" id="steps">
+        <li><h3>Make the posts and mark the heights</h3><p>Glue and screw each post from two strips, then lay all the posts side by side on the floor, ends flush, and square a pencil line across all of them at each rail top: shelf height minus the board.</p></li>
+        <li><h3>Build the two end ladders</h3><p>Screw two rungs and a diagonal brace across the two posts of each open end, flat on the floor, and stand them up.</p></li>
+        <li><h3>Stand the other posts and fit the bottom rails</h3><p>Clamp a scrap batten across the free posts, fit the bottom rails all round, then screw the diagonal braces in behind the rear rails.</p></li>
+        <li><h3>Lay the boards, then go up a level</h3><p>Lower each level's boards onto its rails from above before the next rails go on.</p></li>
+        <li><h3>Finish and load</h3><p>Check plumb, shim any short post, sand the edges, and keep heavy things low.</p></li>
+      </ol>
+    </div>
+    <div class="aside" id="aside">
+      <h3>Tools</h3>
+      <ul><li>Drill driver, 3 and 5 mm wood bits, a countersink</li><li>1 m spirit level</li><li>Tape measure, square, pencil</li><li>Two to four clamps and a scrap batten</li></ul>
+      <h3>No wall fixings</h3>
+      <p>Nothing is drilled into the walls. The frame stands 5 mm off them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="screws" aria-labelledby="sc-h">
+  <div class="in">
+    <h2 id="sc-h">Where the screws go</h2>
+    <p class="lead">Every screw is in the 3D view as well. Press Screws above the view to see them all through see-through wood, coloured by size, and hover one to see what it holds. The buttons here fly to each kind of joint.</p>
+    <div class="sckey" id="sc-key"></div>
+    <div class="joints" id="joints"></div>
+  </div>
+</section>
+
+<section class="band" id="car" aria-labelledby="car-h" style="background:var(--soft)">
+  <div class="in">
+    <h2 id="car-h">Getting it there by car</h2>
+    <p class="lead"><b id="car-sum"></b> Pick your car or type in your own measurements, tick what you will put together at home, and the plan shows what goes where.</p>
+    <div class="carwrap">
+      <div class="carset">
+        <div class="card">
+          <h3>Your car</h3>
+          <div class="row"><label for="car-preset">Car</label><select id="car-preset"><option value="scross">Suzuki S-Cross (2022 on)</option><option value="hatch">Compact hatchback, typical</option><option value="estate">Estate car, typical</option><option value="van">Small van, typical</option><option value="custom">My own measurements</option></select></div>
+          <div class="row"><label for="car-fl">Floor length, rear seats folded</label><span class="unit"><input type="number" id="car-fl" step="0.5" inputmode="decimal"> cm</span></div><div class="row"><label for="car-fw">Floor width between the wheel arches</label><span class="unit"><input type="number" id="car-fw" step="0.5" inputmode="decimal"> cm</span></div><div class="row"><label for="car-ow">Tailgate opening width</label><span class="unit"><input type="number" id="car-ow" step="0.5" inputmode="decimal"> cm</span></div><div class="row"><label for="car-oh">Tailgate opening height</label><span class="unit"><input type="number" id="car-oh" step="0.5" inputmode="decimal"> cm</span></div><div class="row"><label for="car-pl">Tailgate to dashboard, between the front seats</label><span class="unit"><input type="number" id="car-pl" step="0.5" inputmode="decimal"> cm</span></div><div class="row"><label for="car-pw">Gap between the front seats</label><span class="unit"><input type="number" id="car-pw" step="0.5" inputmode="decimal"> cm</span></div>
+          <label class="chk"><input type="checkbox" id="car-roof">Roof bars I can tie things to</label>
+          <div id="car-roofbox"><div class="row"><label for="car-rl">Longest load on the roof</label><span class="unit"><input type="number" id="car-rl" step="1" inputmode="decimal"> cm</span></div><div class="row"><label for="car-rw">Widest load on the roof</label><span class="unit"><input type="number" id="car-rw" step="1" inputmode="decimal"> cm</span></div><div class="row"><label for="car-rkg">Roof load limit</label><span class="unit"><input type="number" id="car-rkg" step="1" inputmode="decimal"> kg</span></div></div>
+          <p class="hint">S-Cross floor, width and opening are RiDC's tape measurements of the earlier SX4 S-Cross, which has the same length, wheelbase and boot size. The gap between the front seats is a guess, and the roof limit is Suzuki's figure for its own roof bars. Check yours with a tape measure.</p>
+        </div>
+        <div class="card">
+          <h3>Put together at home</h3>
+          <label class="chk"><input type="checkbox" id="pre-cut">Cut the battens to length</label>
+          <label class="chk"><input type="checkbox" id="pre-posts">Glue the posts</label>
+          <label class="chk"><input type="checkbox" id="pre-ladders">Build the two end ladders</label>
+          <label class="chk"><input type="checkbox" id="pre-ribs">Glue the bearers under the boards</label>
+          <p class="hint">The rails can't be fixed to the posts at home: each level's boards have to drop in between its rails before the next rails go on.</p>
+        </div>
+      </div>
+      <div class="carout">
+        <h3>What fits where</h3>
+        <div class="scroll"><table><thead><tr><th>Piece</th><th class="n">Qty</th><th class="n">Size, cm</th><th class="n">Each, kg</th><th>Goes</th></tr></thead><tbody id="tb-car"></tbody></table></div>
+        <div id="trips"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <p>Assumed: the door is in a 125 cm end wall on the walkway side, opening without hitting the side run (use the gap setting if it does). The shelving stands on the floor about 5 mm off each wall, with nothing fixed to them. Loads are estimates for pine battens and boards fixed as described, not a certified rating. Boxes in the 3D view are a typical 57 × 39 cm storage box. Your changes are kept in this browser.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+/* Storage room L-shelves: parametric model, 3D view, drawings and cut list. */
+(() => {
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const n1 = v => Math.round(v * 10) / 10;
+const cm = mm => { const v = Math.round(mm) / 10; return Number.isInteger(v) ? String(v) : v.toFixed(1); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pl = (n, w, ws) => n + ' ' + (n === 1 ? w : (ws || w + 's'));
+const lc1 = t => t.charAt(0).toLowerCase() + t.slice(1);
+const listTxt = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+const runTxt = a => { const out = []; let s = a[0], e = a[0]; for (let i = 1; i <= a.length; i++) { if (a[i] === e + 1) e = a[i]; else { out.push(s === e ? String(s) : s + '–' + e); s = e = a[i]; } } return out.join(', '); };
+const clone = o => JSON.parse(JSON.stringify(o));
+const RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const GAP = 2, WG = 5, KS = 4, KB = 3, BOX = [570, 390], BOXH = [420, 280, 140];
+const KEY = 'lshelf-plan-v3';
+
+const PRESETS = [
+  { name: 'Bulky bottom', levels: [150, 1000, 1400, 1800] },
+  { name: 'Balanced', levels: [150, 600, 1000, 1400, 1800] },
+  { name: 'Big bins', levels: [150, 680, 1200, 1720] },
+  { name: 'Most shelves', levels: [150, 530, 910, 1290, 1670, 2050] },
+  { name: 'Small items', levels: [150, 420, 690, 960, 1230, 1500, 1770] },
+];
+const SHEETS = { '2500x1250': { L: 2500, W: 1250 }, '2440x1220': { L: 2440, W: 1220 }, '2800x2070': { L: 2800, W: 2070 }, '1525x1525': { L: 1525, W: 1525 } };
+const BOARDS = {
+  osb: { name: 'OSB/3', sheet: '2500x1250', E: 1980, kd: 1.5, thk: [10, 12, 15, 18, 22, 25] },
+  ply: { name: 'birch plywood', sheet: '2500x1250', E: 6000, kd: 0.8, thk: [9, 12, 15, 18, 21, 24] },
+  pal: { name: 'melamine PAL', sheet: '2800x2070', E: 2500, kd: 2.25, thk: [16, 18, 25] },
+};
+const BATS = {
+  '22x46': { t: 22, w: 46, strip: true }, '24x48': { t: 24, w: 48, strip: true },
+  40: { t: 40, w: 40 }, 45: { t: 45, w: 45 }, 50: { t: 50, w: 50 },
+};
+const STK = { sq: { list: [2000, 2400, 3000, 4000], mix: [2000, 2400, 3000] }, st: { list: [2000, 3000, 4000], mix: [3000, 4000] } };
+const stk = p => STK[p.strip ? 'st' : 'sq'];
+const stockList = (p, st) => (st === 'mix' ? stk(p).mix : [st]);
+const mixTxt = p => listTxt(stk(p).mix.map(v => String(v / 1000))) + ' m';
+const stockName = (p, st) => (st === 'mix' ? `a mix of ${mixTxt(p)} lengths` : `${st / 1000} m lengths`);
+const CARS = {
+  scross: { name: 'Suzuki S-Cross (2022 on)', fl: 1550, fw: 1030, ow: 1020, oh: 830, pl: 2350, pw: 220, roof: true, rl: 2000, rw: 1100, rkg: 75 },
+  hatch: { name: 'Compact hatchback, typical', fl: 1450, fw: 990, ow: 960, oh: 690, pl: 2200, pw: 200, roof: true, rl: 1800, rw: 1000, rkg: 75 },
+  estate: { name: 'Estate car, typical', fl: 1750, fw: 1000, ow: 1000, oh: 720, pl: 2600, pw: 220, roof: true, rl: 2000, rw: 1100, rkg: 75 },
+  van: { name: 'Small van, typical', fl: 1800, fw: 1220, ow: 1200, oh: 1100, pl: 2700, pw: 300, roof: true, rl: 2400, rw: 1200, rkg: 100 },
+};
+const CARF = [['fl', 'Floor length, rear seats folded'], ['fw', 'Floor width between the wheel arches'], ['ow', 'Tailgate opening width'], ['oh', 'Tailgate opening height'], ['pl', 'Tailgate to dashboard, between the front seats'], ['pw', 'Gap between the front seats']];
+const ROOFF = [['rl', 'Longest load on the roof, cm'], ['rw', 'Widest load on the roof, cm'], ['rkg', 'Roof load limit, kg']];
+const DENS = { osb: 620, ply: 680, pal: 650, pine: 480 };
+const CM = 20, SEATH = 250, ROOFH = 300;
+const DEF = { mode: 'free', screws: false, endBrace: true, W: 1250, D: 2000, H: 2200, Bd: 600, Sd: 400, y0: 20, side: 'left', T: 18, bat: '22x46', midPost: true, tallBay: false, tallTop: 1300, levels: [150, 1000, 1400, 1800], board: 'osb', sheet: '2500x1250', stock: 'mix', person: 1780, color: 'wood', xray: false, dims: true, boxes: false, showPerson: true };
+const ROLE = {
+  door: 'door end, front of the side run', end: 'end of the side run', mid: 'middle, front of the side run', corner: 'inner corner of the L',
+  wall: 'walkway end, against the wall', bmid: 'middle, front of the back unit', wend: 'walkway end, front of the back unit',
+  wrear: 'walkway end, back of the back unit', rmid: 'back wall, behind the corner post', brmid: 'back wall, middle', bcorner: 'back corner, between two walls',
+  swcorner: 'side wall, behind the corner', swmid: 'side wall, middle', swdoor: 'door end, against the side wall',
+};
+const PARTC = { board: '#e6cfa3', post: '#3a3e45', rail: '#d23a2c', cleat: '#f3c623', brace: '#2f6fd6', rung: '#2f6fd6', panel: '#2f6fd6', bearer: '#e8833a' };
+/* Board design check: 100 kg per m² of boxes, long-term sag (creep included) under span / 180.
+   Plate coefficients for a simply supported rectangle, by side ratio (Timoshenko). */
+const QD = 0.001, LIM = 180;
+const ALPHA = [[1, 0.00406], [1.2, 0.00564], [1.4, 0.00705], [1.6, 0.0083], [1.8, 0.00931], [2, 0.01013], [3, 0.01223], [4, 0.01282], [5, 0.01297], [1e9, 0.01302]];
+const alphaOf = r => { for (let i = 1; i < ALPHA.length; i++) if (r <= ALPHA[i][0]) { const [r0, a0] = ALPHA[i - 1], [r1, a1] = ALPHA[i]; return a0 + (a1 - a0) * (r - r0) / (r1 - r0); } return 0.01302; };
+function sagOf(p, T, a, r) { const m = BOARDS[p.board]; return (1 + 0.8 * m.kd) * alphaOf(r) * QD * Math.pow(a, 4) / (m.E * Math.pow(T, 3) / 12); }
+function bearerPlan(p, T, len, d) {
+  if (d <= 0) return { k: 0, sag: 0 };
+  const bare = sagOf(p, T, d, 1e9);
+  if (bare <= d / LIM) return { k: 0, sag: bare };
+  for (let k = 1; k <= 24; k++) {
+    const s = (len - p.rt) / k - p.rt, a = Math.min(s, d), w = sagOf(p, T, a, Math.max(s, d) / a);
+    if (w <= a / LIM || s < 150) return { k, sag: w };
+  }
+  return { k: 24, sag: 0 };
+}
+
+/* ---------- state ---------- */
+let P = load();
+let M = null, stageSel = null, V3 = null, curView = 'iso', reView = false, kbFocus = null;
+
+function load() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
+  return sanitize(Object.assign(clone(DEF), s && typeof s === 'object' ? s : {}));
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* storage unavailable */ } }
+
+function sanitize(p) {
+  const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+  p.mode = p.mode === 'wall' ? 'wall' : 'free';
+  p.endBrace = p.endBrace !== false;
+  p.board = BOARDS[p.board] ? p.board : 'osb';
+  const thk = BOARDS[p.board].thk, t0 = +p.T || 18;
+  p.T = thk.includes(t0) ? t0 : thk.reduce((a, c) => (Math.abs(c - t0) < Math.abs(a - t0) ? c : a));
+  p.bat = BATS[p.bat] ? p.bat : DEF.bat;
+  const S = BATS[p.bat];
+  p.strip = !!S.strip; p.rt = S.t; p.rh = S.w; p.bt = S.t; p.bw = S.w;
+  p.b = S.strip ? Math.max(2 * S.t, S.w) : S.t;
+  p.W = clamp(Math.round(num(p.W, DEF.W)), 800, 4000);
+  p.D = clamp(Math.round(num(p.D, DEF.D)), 1000, 5000);
+  p.H = clamp(Math.round(num(p.H, DEF.H)), 1600, 3200);
+  p.Sd = clamp(Math.round(num(p.Sd, DEF.Sd)), 200, Math.max(200, Math.min(700, p.W - 2 * p.b - 450)));
+  p.Bd = clamp(Math.round(num(p.Bd, DEF.Bd)), 300, Math.max(300, Math.min(900, p.D - 800)));
+  p.y0 = clamp(Math.round(num(p.y0, 0)), 0, Math.max(0, Math.min(600, p.D - p.Bd - 700)));
+  p.side = p.side === 'right' ? 'right' : 'left';
+  p.midPost = !!p.midPost;
+  p.tallBay = !!p.tallBay;
+  p.tallTop = clamp(Math.round(num(p.tallTop, 1300)), 400, p.H);
+  const lo = p.T + p.rh + 20, hi = p.H - 60, mg = p.T + p.rh + 80;
+  const src = Array.isArray(p.levels) ? p.levels.filter(v => typeof v === 'number' && isFinite(v)) : DEF.levels.slice();
+  const out = [];
+  src.map(v => clamp(Math.round(v), lo, hi)).sort((a, c) => a - c).forEach(v => { if (!out.length || v - out[out.length - 1] >= mg) out.push(v); });
+  p.levels = out.length ? out : [Math.round(p.H * 0.45)];
+  p.sheet = SHEETS[p.sheet] ? p.sheet : BOARDS[p.board].sheet;
+  p.stock = p.stock === 'mix' ? 'mix' : stk(p).list.includes(+p.stock) ? +p.stock : 'mix';
+  p.person = clamp(Math.round(num(p.person, 1780)), 1400, 2100);
+  p.color = ['wood', 'parts', 'reach'].includes(p.color) ? p.color : 'wood';
+  p.xray = !!p.xray;
+  p.dims = p.dims !== false;
+  p.boxes = !!p.boxes;
+  p.showPerson = p.showPerson !== false;
+  p.screws = !!p.screws;
+  sanCar(p, num);
+  return p;
+}
+
+/* ---------- geometry: logical mm, x across from the side wall, y in from the door wall, z up ---------- */
+function sideStations(y0, yEnd, b, mid) {
+  const span = yEnd - y0;
+  const k = mid ? Math.max(1, Math.ceil((span - b) / 900) - 1) : 0;
+  const sy = [y0];
+  for (let i = 1; i <= k; i++) sy.push(Math.round(y0 + (span - b) * i / (k + 1)));
+  sy.push(yEnd - b);
+  return sy;
+}
+function geomWall(p) {
+  const { W, D, Bd, Sd, T, y0 } = p, lv = p.levels, b = p.b, rt = p.rt, rh = p.rh;
+  const yB = D - Bd, ys = y0 + (y0 === 0 ? GAP : 0), wl = W - 2 * GAP;
+  const posts = [], parts = [];
+  const sy = sideStations(y0, yB, b, p.midPost);
+  const kB = Math.max(0, Math.ceil((W - Sd - 2 * b) / 1000) - 1);
+  const bx = [];
+  for (let i = 1; i <= kB; i++) bx.push(Math.round(Sd + (W - b - Sd) * i / (kB + 1)));
+  bx.push(W - b);
+  sy.forEach((y, i) => { const last = i === sy.length - 1; posts.push({ x0: Sd, x1: Sd + b, y0: y, y1: y + b, role: last ? 'corner' : i === 0 ? (y0 === 0 ? 'door' : 'end') : 'mid', lines: last ? ['sf', 'bf'] : ['sf'] }); });
+  bx.forEach((x, i) => posts.push({ x0: x, x1: x + b, y0: yB - b, y1: yB, role: i === bx.length - 1 ? 'wall' : 'bmid', lines: ['bf'] }));
+  const tallOK = p.tallBay && sy.length > 2, tallY = tallOK ? sy[1] : 0;
+  lv.forEach((h, i) => {
+    const L = i + 1, zb = h - T, zr = zb - rh, s0 = tallOK && h < p.tallTop ? tallY : ys, sl = yB - s0, st = 2 + 2 * i;
+    const bat = o => Object.assign({ L, z0: zr, z1: zb, stage: st }, o);
+    parts.push(
+      bat({ code: 'C', kind: 'cleat', name: 'Back-wall cleat', x0: GAP, x1: W - GAP, y0: D - rt, y1: D, len: wl }),
+      bat({ code: 'D', kind: 'cleat', name: 'Side-wall cleat', x0: 0, x1: rt, y0: s0, y1: yB, len: sl }),
+      bat({ code: 'E', kind: 'rail', name: 'Back front rail', x0: GAP, x1: W - GAP, y0: yB, y1: yB + rt, len: wl }),
+      bat({ code: 'F', kind: 'rail', name: 'Side front rail', x0: Sd - rt, x1: Sd, y0: s0, y1: yB, len: sl }),
+      { code: 'A', kind: 'board', name: 'Back shelf', L, x0: GAP, x1: W - GAP, y0: yB, y1: D, z0: zb, z1: h, len: wl, wid: Bd, stage: st + 1 },
+      { code: 'B', kind: 'board', name: 'Side shelf', L, x0: 0, x1: Sd, y0: s0, y1: yB, z0: zb, z1: h, len: sl, wid: Sd, stage: st + 1 }
+    );
+  });
+  return { posts, parts, aY0: yB, aY1: D, fY0: yB - b, px0: Sd, px1: Sd + b, sY0: ys, bX0: 0, bX1: Sd, wendRole: 'wall', tallY: tallOK ? tallY : 0 };
+}
+function geomFree(p) {
+  const { W, D, Bd, Sd, T } = p, b = p.b, rt = p.rt, rh = p.rh, bt = p.bt, bw = p.bw;
+  const lv = p.levels, n = lv.length, top = lv[n - 1], g = WG;
+  const eb = p.endBrace && n >= 2 && lv[0] - T - 2 * rh >= 10;
+  const bR0 = D - g - b, aY0 = bR0 - Bd, fY0 = aY0 - b;
+  const sx0 = g, bX0 = g + b, bX1 = bX0 + Sd, px0 = bX1, px1 = px0 + b;
+  const xE1 = W - g, xE0 = xE1 - b;
+  const sS = Math.max(p.y0, g);
+  const sy = sideStations(sS, aY0, b, p.midPost);
+  const kB = Math.max(0, Math.ceil((xE0 - px1) / 1000) - 1);
+  const mids = [];
+  for (let i = 1; i <= kB; i++) mids.push(Math.round(px0 + (xE0 - px0) * i / (kB + 1)));
+  const posts = [], parts = [];
+  const add = (x0, y0, role, lines) => posts.push({ x0, x1: x0 + b, y0, y1: y0 + b, role, lines });
+  sy.forEach((y, i) => { const last = i === sy.length - 1; add(px0, y, i === 0 ? 'door' : last ? 'corner' : 'mid', last ? ['sf', 'bf'] : ['sf']); });
+  mids.forEach(x => add(x, fY0, 'bmid', ['bf']));
+  add(xE0, fY0, 'wend', ['bf']);
+  add(xE0, bR0, 'wrear', ['br']);
+  mids.slice().reverse().forEach(x => add(x, bR0, 'brmid', ['br']));
+  add(px0, bR0, 'rmid', ['br']);
+  add(sx0, bR0, 'bcorner', ['br', 'sw']);
+  sy.slice().reverse().forEach((y, i) => add(sx0, y, i === 0 ? 'swcorner' : i === sy.length - 1 ? 'swdoor' : 'swmid', i === 0 ? ['sw', 'bf'] : ['sw']));
+  const tallOK = p.tallBay && sy.length > 2, tallY = tallOK ? sy[1] : 0;
+  const bStart = eb ? sS + b : sS, aEnd = eb ? xE0 : xE1;
+  lv.forEach((h, i) => {
+    const L = i + 1, zb = h - T, zr = zb - rh, tall = tallOK && h < p.tallTop, r0 = tall ? tallY : sS, s0 = tall ? tallY : bStart, st = 2 + 2 * i;
+    const bat = o => Object.assign({ L, z0: zr, z1: zb, stage: st }, o);
+    parts.push(
+      bat({ code: 'C', kind: 'rail', name: 'Back rear rail', x0: sx0, x1: xE1, y0: bR0 - rt, y1: bR0, len: xE1 - sx0 }),
+      bat({ code: 'D', kind: 'rail', name: 'Side rear rail', x0: bX0, x1: bX0 + rt, y0: r0, y1: aY0, len: aY0 - r0 }),
+      bat({ code: 'E', kind: 'rail', name: 'Back front rail', x0: sx0, x1: xE1, y0: aY0, y1: aY0 + rt, len: xE1 - sx0 }),
+      bat({ code: 'F', kind: 'rail', name: 'Side front rail', x0: px0 - rt, x1: px0, y0: r0, y1: aY0, len: aY0 - r0 }),
+      { code: 'A', kind: 'board', name: 'Back shelf', L, x0: sx0, x1: aEnd, y0: aY0, y1: bR0, z0: zb, z1: h, len: aEnd - sx0, wid: Bd, stage: st + 1 },
+      { code: 'B', kind: 'board', name: 'Side shelf', L, x0: bX0, x1: bX1, y0: s0, y1: aY0, z0: zb, z1: h, len: aY0 - s0, wid: Sd, stage: st + 1 }
+    );
+  });
+  const braces = [];
+  if (eb) {
+    [[1, lv[0]], [n, top]].forEach(([L, h]) => {
+      const z1 = h - T - rh, z0 = z1 - rh;
+      parts.push({ code: 'R', kind: 'rung', name: 'End rung', where: 'door end', axis: 'x', L, x0: sx0, x1: px1, y0: sS + b, y1: sS + b + rt, z0, z1, len: px1 - sx0, stage: 1 });
+      parts.push({ code: 'R', kind: 'rung', name: 'End rung', where: 'walkway end', axis: 'y', L, x0: xE0 - rt, x1: xE0, y0: fY0, y1: bR0 + b, z0, z1, len: bR0 + b - fY0, stage: 1 });
+    });
+    const v0 = lv[0] - T - 1.5 * rh, v1 = top - T - 1.5 * rh;
+    braces.push({ plane: 'x', f: sS + b - bt / 2, a: bX0 + rt, c: px0 - rt, v0, v1, inset: 40, flip: false, where: 'at the door end', stage: 1, cross: 2 });
+    braces.push({ plane: 'y', f: xE0 + bt / 2, a: aY0 + rt, c: bR0 - rt, v0, v1, inset: 40, flip: true, where: 'at the walkway end', stage: 1, cross: 2 });
+  }
+  if (n >= 2) {
+    const zA = lv[0] - T - rh / 2, zB = top - T - rh / 2;
+    const bays = (arr, lo, hi) => arr.slice(1).map((q, i) => ({ a: hi(arr[i]), c: lo(q) }));
+    const pick = list => { const ok = list.filter(B => B.c - B.a >= 500); return ok.length ? ok : list.length ? [list.reduce((m, B) => (B.c - B.a > m.c - m.a ? B : m))] : []; };
+    const rear = posts.filter(q => q.lines.includes('br')).sort((a, c) => a.x0 - c.x0);
+    pick(bays(rear, q => q.x0, q => q.x1)).forEach((B, i) => braces.push({ plane: 'x', f: bR0 + bt / 2, a: B.a, c: B.c, v0: zA, v1: zB, inset: 60, flip: i % 2 === 1, where: 'behind the back rails', stage: 2, cross: n }));
+    const side = posts.filter(q => q.lines.includes('sw') && q.y1 <= aY0).sort((a, c) => a.y0 - c.y0);
+    let sb = bays(side, q => q.y0, q => q.y1);
+    if (tallOK) sb = sb.filter(B => B.a >= tallY);
+    pick(sb).forEach((B, i) => braces.push({ plane: 'y', f: bX0 - bt / 2, a: B.a, c: B.c, v0: zA, v1: zB, inset: 60, flip: i % 2 === 1, where: 'behind the side rear rails', stage: 2, cross: n }));
+  }
+  braces.forEach(B => {
+    const u0 = B.a + B.inset, u1 = B.c - B.inset, len = Math.round(Math.hypot(u1 - u0, B.v1 - B.v0) + 80);
+    const box = B.plane === 'x' ? { x0: u0 - 30, x1: u1 + 30, y0: B.f - bt / 2, y1: B.f + bt / 2 } : { x0: B.f - bt / 2, x1: B.f + bt / 2, y0: u0 - 30, y1: u1 + 30 };
+    parts.push(Object.assign({ code: 'X', kind: 'brace', name: 'Diagonal brace', where: B.where, cross: B.cross, L: 0, plane: B.plane, f: B.f, t: bt, w: bw, u0: B.flip ? u1 : u0, v0: B.v0, u1: B.flip ? u0 : u1, v1: B.v1, z0: B.v0 - 40, z1: B.v1 + 40, len, stage: B.stage }, box));
+  });
+  return { posts, parts, aY0, aY1: bR0, fY0, px0, px1, sY0: bStart, bX0, bX1, wendRole: 'wend', tallY: tallOK ? tallY : 0, gap: g, endBrace: eb };
+}
+
+/* Cross bearers: glued and screwed under any board too bendy to span between its rails.
+   They sit between the rails, 2 mm clear of each, so a board and its bearers go in as one panel. */
+function addBearers(p, parts) {
+  const rt = p.rt, info = { A: { n: 0, d: p.Bd - 2 * rt, sag: 0, sp: 0 }, B: { n: 0, d: p.Sd - 2 * rt, sag: 0, sp: 0 } };
+  parts.filter(q => q.kind === 'board').forEach(q => {
+    const d = q.wid - 2 * rt, plan = bearerPlan(p, p.T, q.len, d), k = plan.k, I = info[q.code];
+    I.n = Math.max(I.n, k ? k + 1 : 0);
+    I.sag = Math.max(I.sag, plan.sag);
+    I.bare = Math.max(I.bare || 0, sagOf(p, p.T, d, 1e9));
+    if (!k) return;
+    I.sp = Math.max(I.sp, Math.round((q.len - rt) / k));
+    const A = q.code === 'A', zb = q.z0, c = 2;
+    for (let j = 0; j <= k; j++) {
+      const u0 = Math.round(j * (q.len - rt) / k), u1 = u0 + rt;
+      const box = A ? { x0: q.x0 + u0, x1: q.x0 + u1, y0: q.y0 + rt + c, y1: q.y1 - rt - c } : { x0: q.x0 + rt + c, x1: q.x1 - rt - c, y0: q.y0 + u0, y1: q.y0 + u1 };
+      parts.push(Object.assign({ code: 'G', kind: 'bearer', name: 'Cross bearer', where: A ? 'under the back boards' : 'under the side boards', board: q.code, L: q.L, z0: zb - p.rh, z1: zb, len: d - 2 * c, stage: q.stage }, box));
+    }
+  });
+  return info;
+}
+
+function model(p) {
+  const Gm = p.mode === 'wall' ? geomWall(p) : geomFree(p);
+  const { posts, parts } = Gm;
+  const { W, H, T } = p, rh = p.rh, lv = p.levels.slice(), n = lv.length, top = lv[n - 1];
+  const binfo = addBearers(p, parts);
+  posts.forEach((q, i) => { q.id = 'P' + (i + 1); });
+  posts.forEach(q => parts.push({ code: 'P', kind: 'post', name: 'Post', L: 0, pid: q.id, role: q.role, x0: q.x0, x1: q.x1, y0: q.y0, y1: q.y1, z0: 0, z1: top, len: top, stage: 1, pieces: p.strip ? 2 : 1 }));
+  const groups = [], gm = new Map();
+  parts.forEach(q => {
+    const key = q.code + '|' + q.len + '|' + (q.wid || 0) + '|' + (q.kind === 'brace' ? q.stage : '');
+    let g = gm.get(key);
+    if (!g) { g = { code: q.code, kind: q.kind, name: q.name, len: q.len, wid: q.wid || 0, items: [] }; gm.set(key, g); groups.push(g); }
+    g.items.push(q);
+  });
+  const ord = 'ABNPCDEFGRX', cnt = {};
+  groups.sort((a, c) => ord.indexOf(a.code) - ord.indexOf(c.code) || c.len - a.len || c.wid - a.wid);
+  groups.forEach(g => { cnt[g.code] = (cnt[g.code] || 0) + 1; g.tag = g.code + (cnt[g.code] > 1 ? cnt[g.code] : ''); g.items.forEach(q => { q.tag = g.tag; }); g.levels = [...new Set(g.items.map(q => q.L).filter(Boolean))].sort((a, c) => a - c); g.qty = g.items.length * (g.items[0].pieces || 1); });
+  const open = i => (i < n - 1 ? lv[i + 1] - T - rh : H) - lv[i];
+  const stackFor = o => { const out = []; let rem = o - 15; BOXH.forEach(h => { while (rem >= h && out.length < 3) { out.push(h); rem -= h; } }); return out; };
+  const boxes = [];
+  parts.filter(q => q.kind === 'board').forEach(q => {
+    const stack = stackFor(open(q.L - 1));
+    if (!stack.length) return;
+    const len = q.len, dep = q.wid - 10, gp = 10;
+    const fit = (u, v) => [Math.floor((len + gp) / (u + gp)), Math.floor((dep + gp) / (v + gp))];
+    const o1 = fit(BOX[1], BOX[0]), o2 = fit(BOX[0], BOX[1]);
+    const [bu, bv, nn] = o1[0] * o1[1] >= o2[0] * o2[1] ? [BOX[1], BOX[0], o1] : [BOX[0], BOX[1], o2];
+    if (!nn[0] || !nn[1]) return;
+    const su = (len - nn[0] * bu) / (nn[0] + 1);
+    for (let a = 0; a < nn[0]; a++) for (let c = 0; c < nn[1]; c++) {
+      const u0 = su + a * (bu + su), v0 = 10 + c * (bv + gp);
+      const r = q.code === 'A' ? { x0: q.x0 + u0, x1: q.x0 + u0 + bu, y0: q.y1 - v0 - bv, y1: q.y1 - v0 } : { x0: q.x0 + v0, x1: q.x0 + v0 + bv, y0: q.y0 + u0, y1: q.y0 + u0 + bu };
+      let z = q.z1;
+      stack.forEach(h => { boxes.push(Object.assign({}, r, { z0: z, z1: z + h, h, L: q.L })); z += h; });
+    }
+  });
+  const rungs = parts.filter(q => q.kind === 'rung'), hit = (a, c) => a.x0 < c.x1 && c.x0 < a.x1 && a.y0 < c.y1 && c.y0 < a.y1 && a.z0 < c.z1 && c.z0 < a.z1;
+  for (let i = boxes.length - 1; i >= 0; i--) if (rungs.some(r => hit(boxes[i], r))) boxes.splice(i, 1);
+  const boards = parts.filter(q => q.kind === 'board');
+  const area = boards.reduce((s, q) => s + q.len * q.wid, 0) / 1e6;
+  const walk = W - Gm.px1, walkMid = W - Gm.px0;
+  const warn = [];
+  if (walk < 700) warn.push(`The walkway is ${cm(walk)} cm at the posts. 70 cm or more is comfortable with a box in your hands.`);
+  const sf = posts.filter(q => q.lines.includes('sf')).sort((a, c) => a.y0 - c.y0);
+  const gaps = sf.slice(1).map((q, i) => q.y0 - sf[i].y1);
+  if (gaps.length && Math.max(...gaps) > 1000) warn.push(`Side rails span ${cm(Math.max(...gaps))} cm between posts. Turn on the mid post${p.strip ? ', or double up the side rails' : ', or use 45 × 70 rails on edge'}.`);
+  if (top > p.person * 1.03) warn.push(`The top shelf at ${cm(top)} cm is above easy reach for a ${cm(p.person)} cm person. Keep a step stool in the room.`);
+  lv.forEach((h, i) => { if (open(i) < 200) warn.push(`Shelf ${i + 1} has only ${cm(open(i))} cm clear above it.`); });
+  const sh = SHEETS[p.sheet];
+  const big = parts.find(q => (q.kind === 'board' || q.kind === 'panel') && !(Math.max(q.len, q.wid) <= Math.max(sh.L, sh.W) && Math.min(q.len, q.wid) <= Math.min(sh.L, sh.W)));
+  if (big) warn.push(`A ${big.len} × ${big.wid} piece does not fit a ${sh.L} × ${sh.W} sheet. Pick a bigger sheet, or join boards over a post.`);
+  if (p.mode !== 'wall' && p.endBrace && n >= 2 && !Gm.endBrace) warn.push(`The bottom shelf is too low for the end rungs under it, so the open ends are not braced. Raise it to ${cm(T + 2 * rh + 10)} cm or more.`);
+  if (p.mode !== 'wall' && !p.endBrace) warn.push('Without the end braces the frame is only braced along the two walls, so the open front can twist when you pull on a post. Keep them unless the walls are close enough to stop it.');
+  const sMax = Math.max(...stockList(p, p.stock)), longB = parts.filter(q => ['post', 'rail', 'cleat', 'brace', 'rung', 'bearer'].includes(q.kind) && q.len > sMax);
+  if (longB.length) warn.push(`Some battens are ${Math.max(...longB.map(q => q.len))} mm long, more than ${sMax / 1000} m stock. Pick longer battens.`);
+  const a0 = Gm.px1, dwid = Math.round(clamp(W - a0 - 80, 450, 700));
+  return Object.assign({}, Gm, {
+    p, lv, n, top, groups, boxes, area, walk, walkMid, warn, open, binfo, final: 2 * n + 2,
+    wend: posts.find(q => q.role === Gm.wendRole),
+    braces: parts.filter(q => q.kind === 'brace'), panels: parts.filter(q => q.kind === 'panel'), rungs: parts.filter(q => q.kind === 'rung'), bearers: parts.filter(q => q.kind === 'bearer'),
+    door: { x0: Math.round(a0 + (W - a0 - dwid) / 2), w: dwid },
+    personX: Math.max(a0 + 260, W - 230), personY: clamp(Gm.fY0 * 0.32, 350, 800),
+  });
+}
+
+/* ---------- screws: every screw, with its head point and direction (logical mm) ---------- */
+const SPAL = ['#d6246e', '#0b8fb3', '#4f9a00', '#7a4cc7', '#c26a00'];
+function screwsOf(M) {
+  const p = M.p, SC = screwSet(p), out = [], free = p.mode !== 'wall', parts = M.parts, posts = M.posts;
+  const nums = s => s.split('×').map(v => parseFloat(v));
+  const add = (spec, kind, pt, dir, what, stage, L) => { const [d, len] = nums(spec); out.push({ spec, kind, x: pt[0], y: pt[1], z: pt[2], dx: dir[0], dy: dir[1], dz: dir[2], d, len, what, stage, L: L || 0 }); };
+  const lvl = q => (q.L ? `, shelf ${q.L}` : '');
+  // rails and rungs into the posts: two staggered screws through the rail
+  parts.filter(q => q.kind === 'rail' || q.kind === 'rung').forEach(r => posts.forEach(q => {
+    const h = r.z1 - r.z0, za = r.z0 + 0.28 * h, zb = r.z0 + 0.72 * h, nm = `${r.kind === 'rung' ? 'rung' : 'rail'} ${r.tag} into post ${q.id}${lvl(r)}`;
+    if (r.x1 === q.x0 || r.x0 === q.x1) {
+      const a = Math.max(r.y0, q.y0), c = Math.min(r.y1, q.y1);
+      if (c - a <= 10) return;
+      const s = r.x1 === q.x0 ? 1 : -1, xh = s > 0 ? r.x0 : r.x1, u = (a + c) / 2, du = 0.2 * (c - a);
+      add(SC.frame, 'frame', [xh, u - du, za], [s, 0, 0], nm, r.stage, r.L);
+      add(SC.frame, 'frame', [xh, u + du, zb], [s, 0, 0], nm, r.stage, r.L);
+    } else if (r.y1 === q.y0 || r.y0 === q.y1) {
+      const a = Math.max(r.x0, q.x0), c = Math.min(r.x1, q.x1);
+      if (c - a <= 10) return;
+      const s = r.y1 === q.y0 ? 1 : -1, yh = s > 0 ? r.y0 : r.y1, u = (a + c) / 2, du = 0.2 * (c - a);
+      add(SC.frame, 'frame', [u - du, yh, za], [0, s, 0], nm, r.stage, r.L);
+      add(SC.frame, 'frame', [u + du, yh, zb], [0, s, 0], nm, r.stage, r.L);
+    }
+  }));
+  // the two strips of each post, every 25 cm, alternating either side of the middle
+  if (p.strip) posts.forEach(q => {
+    const busy = parts.some(r => r.kind !== 'board' && r.kind !== 'post' && r.x0 === q.x1 && r.y1 > q.y0 && r.y0 < q.y1);
+    const s = busy ? 1 : -1, xh = s > 0 ? q.x0 : q.x1, yc = (q.y0 + q.y1) / 2, top = M.top, k = Math.max(2, Math.ceil((top - 200) / 250) + 1);
+    for (let j = 0; j < k; j++) add(SC.light, 'half', [xh, yc + (j % 2 ? 9 : -9), 100 + (top - 200) * j / (k - 1)], [s, 0, 0], `the two strips of post ${q.id}`, 1, 0);
+  });
+  // braces: through each rail or rung they cross, two screws on the brace's centre line
+  M.braces.forEach(b => {
+    const end = b.stage === 1;
+    const sup = end ? M.rungs.filter(r => (r.axis === 'x') === (b.plane === 'x')) : parts.filter(r => r.kind === 'rail' && r.code === (b.plane === 'x' ? 'C' : 'D'));
+    sup.forEach(r => {
+      const h = r.z1 - r.z0, zc = (r.z0 + r.z1) / 2, nm = `${end ? 'rung' : 'rail'} ${r.tag} into brace ${b.tag}${lvl(r)}`;
+      [zc - 0.22 * h, zc + 0.22 * h].forEach(z => {
+        const t = (z - b.v0) / (b.v1 - b.v0);
+        if (t < -0.05 || t > 1.05) return;
+        const u = b.u0 + (b.u1 - b.u0) * t;
+        if (b.plane === 'x') {
+          if (u < r.x0 || u > r.x1) return;
+          const s = b.f > (r.y0 + r.y1) / 2 ? 1 : -1;
+          add(SC.light, 'cross', [u, s > 0 ? r.y0 : r.y1, z], [0, s, 0], nm, r.stage, r.L);
+        } else {
+          if (u < r.y0 || u > r.y1) return;
+          const s = b.f > (r.x0 + r.x1) / 2 ? 1 : -1;
+          add(SC.light, 'cross', [s > 0 ? r.x0 : r.x1, u, z], [s, 0, 0], nm, r.stage, r.L);
+        }
+      });
+    });
+  });
+  // bearers: down through the board into each one, about every 15 cm
+  M.bearers.forEach(g => {
+    const brd = parts.find(q => q.kind === 'board' && q.L === g.L && q.code === g.board);
+    const zt = brd ? brd.z1 : g.z1 + p.T, ax = g.x1 - g.x0 > g.y1 - g.y0, len = ax ? g.x1 - g.x0 : g.y1 - g.y0, k = Math.max(2, Math.ceil((len - 80) / 150) + 1);
+    for (let j = 0; j < k; j++) { const u = 40 + (len - 80) * j / (k - 1); add(SC.board, 'rib', ax ? [g.x0 + u, (g.y0 + g.y1) / 2, zt] : [(g.x0 + g.x1) / 2, g.y0 + u, zt], [0, 0, -1], `board ${brd ? brd.tag : ''} into bearer ${g.tag}${lvl(g)}`, g.stage, g.L); }
+  });
+  // boards: down into the middle of each rail or cleat under their long edges, about every 30 cm
+  parts.filter(q => q.kind === 'board').forEach(q => {
+    const rt = p.rt, A = q.code === 'A', len = q.len, k = Math.ceil((len - 100) / 300) + 1;
+    (A ? [q.y0 + rt / 2, q.y1 - rt / 2] : [q.x0 + rt / 2, q.x1 - rt / 2]).forEach(c => {
+      for (let j = 0; j < k; j++) { const u = 50 + (len - 100) * j / Math.max(1, k - 1); add(SC.board, 'board', A ? [q.x0 + u, c, q.z1] : [c, q.y0 + u, q.z1], [0, 0, -1], `board ${q.tag} onto its ${free ? 'rails' : 'rail and cleat'}${lvl(q)}`, q.stage, q.L); }
+    });
+  });
+  // wall mode: cleats and wall posts into plugs
+  if (!free) {
+    parts.filter(q => q.kind === 'cleat').forEach(q => {
+      const k = Math.max(2, Math.ceil((q.len - 100) / 400) + 1), zc = (q.z0 + q.z1) / 2, back = q.code === 'C';
+      for (let j = 0; j < k; j++) { const u = 50 + (q.len - 100) * j / (k - 1); add('6 × 80', 'plug', back ? [q.x0 + u, q.y0, zc] : [q.x1, q.y0 + u, zc], back ? [0, 1, 0] : [-1, 0, 0], `cleat ${q.tag} into the wall${lvl(q)}`, q.stage, q.L); }
+    });
+    posts.filter(q => q.role === 'wall' || q.role === 'door').forEach(q => {
+      const wall = q.role === 'wall';
+      [300, M.top / 2, M.top - 250].forEach(z => add('6 × 80', 'plug', wall ? [q.x0, (q.y0 + q.y1) / 2, z] : [(q.x0 + q.x1) / 2, q.y1, z], wall ? [1, 0, 0] : [0, -1, 0], `post ${q.id} into the wall`, 1, 0));
+    });
+  }
+  return out;
+}
+const screwSpecs = M => [...new Set(M.screws.map(s => s.spec))];
+const screwColor = (M, spec) => SPAL[screwSpecs(M).indexOf(spec) % SPAL.length];
+
+/* Screw sizes follow the battens and the board thickness. */
+function screwSet(p) {
+  const r5 = v => Math.ceil(v / 5) * 5, bl = r5(p.T + 20);
+  const board = `${bl <= 35 ? '3.5' : '4'} × ${bl}`;
+  if (p.strip) return { board, frame: `4.5 × ${Math.round((p.rt + 0.8 * p.b) / 10) * 10}`, light: `4 × ${r5(1.75 * p.rt)}` };
+  const f = `${p.b >= 50 ? 6 : 5} × ${Math.round(1.9 * p.b / 10) * 10}`;
+  return { board, frame: f, light: f };
+}
+function hardware(M) {
+  const p = M.p, n = M.n, free = p.mode !== 'wall';
+  const up = v => Math.ceil(v * 1.1 / 5 - 1e-9) * 5;
+  const USE = { frame: free ? 'rails and rungs into the posts, 2 per joint' : 'rails into the posts, 2 per joint', half: 'the two strips of each post, every 25 cm', cross: 'rails and rungs into the braces where they cross, 2 each', rib: 'boards into the bearers under them, about every 15 cm', board: free ? 'boards down onto the rails, about every 30 cm' : 'boards down onto cleats and rails, about every 30 cm', plug: 'cleats every 40 cm, wall posts 3 each, bracket feet' };
+  const rows = [];
+  M.screws.forEach(s => {
+    const item = s.kind === 'plug' ? 'Wall plugs 8 mm with screws 6 × 80' : `Wood screws ${s.spec}`;
+    let r = rows.find(o => o.item === item);
+    if (!r) { r = { item, uses: [], n: 0, spec: s.spec }; rows.push(r); }
+    r.n++;
+    if (!r.uses.includes(USE[s.kind])) r.uses.push(USE[s.kind]);
+  });
+  const brackets = free ? 0 : M.posts.length + n;
+  const plug = rows.find(r => r.item.startsWith('Wall plugs'));
+  if (plug) plug.n += brackets;
+  rows.sort((a, c) => (c.item.startsWith('Wall plugs') ? 1 : 0) - (a.item.startsWith('Wall plugs') ? 1 : 0));
+  const out = rows.map(r => ({ item: r.item, use: r.uses.join('; '), qty: up(r.n), spec: r.item.startsWith('Wall plugs') ? '6 × 80' : r.spec }));
+  if (!free) { out.splice(1, 0, { item: 'Angle brackets, about 40 × 40 mm', use: 'one at each post foot, one at the free end of each back rail', qty: brackets }); out.push({ item: 'Wood screws 4 × 30', use: 'brackets to the wood', qty: brackets * 2 }); }
+  const glue = [p.strip ? 'between the two strips of each post' : '', M.bearers.length ? 'between the bearers and the boards' : ''].filter(Boolean);
+  if (glue.length) out.push({ item: 'Wood glue, D3', use: glue.join('; '), qty: '1 bottle' });
+  if (free) out.push({ item: 'Felt or rubber pads', use: 'one under each post', qty: M.posts.length }, { item: 'Plastic shims', use: 'only if the floor dips', qty: '1 pack' });
+  return out;
+}
+
+/* ---------- packing: guillotine sheets, 1D battens ---------- */
+function place(s, q, kerf, sp) {
+  let best = null;
+  s.free.forEach((f, fi) => {
+    [false, true].forEach(rot => {
+      const w = (rot ? q.h : q.w) + kerf, h = (rot ? q.w : q.h) + kerf;
+      if (w <= f.w && h <= f.h) {
+        const a = Math.min(f.w - w, f.h - h), c = Math.max(f.w - w, f.h - h);
+        if (!best || a < best.a || (a === best.a && c < best.c)) best = { fi, rot, w, h, a, c };
+      }
+    });
+  });
+  if (!best) return false;
+  const f = s.free[best.fi];
+  s.items.push({ tag: q.tag, L: q.L, x: f.x, y: f.y, w: best.w - kerf, h: best.h - kerf, len: q.w, wid: q.h });
+  const rw = f.w - best.w, rh = f.h - best.h, horiz = sp === 0 ? rw < rh : rw >= rh;
+  const A = horiz ? { x: f.x + best.w, y: f.y, w: rw, h: best.h } : { x: f.x + best.w, y: f.y, w: rw, h: f.h };
+  const B = horiz ? { x: f.x, y: f.y + best.h, w: f.w, h: rh } : { x: f.x, y: f.y + best.h, w: best.w, h: rh };
+  s.free.splice(best.fi, 1);
+  if (A.w > kerf && A.h > kerf) s.free.push(A);
+  if (B.w > kerf && B.h > kerf) s.free.push(B);
+  return true;
+}
+function packSheets(pieces, SL, SW, kerf) {
+  const fits = q => (q.w <= SL && q.h <= SW) || (q.h <= SL && q.w <= SW);
+  const ok = pieces.filter(fits), bad = pieces.filter(q => !fits(q));
+  const orders = [
+    ok.slice().sort((a, c) => c.w * c.h - a.w * a.h),
+    ok.slice().sort((a, c) => Math.max(c.w, c.h) - Math.max(a.w, a.h)),
+    ok.slice().sort((a, c) => Math.min(c.w, c.h) - Math.min(a.w, a.h)),
+  ];
+  let sd = 7;
+  const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let t = 0; t < 600; t++) { const o = ok.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = o[i]; o[i] = o[j]; o[j] = tmp; } orders.push(o); }
+  let best = null;
+  orders.forEach(o => [0, 1].forEach(sp => {
+    const sheets = [];
+    o.forEach(q => {
+      if (!sheets.some(s => place(s, q, kerf, sp))) { const s = { free: [{ x: 0, y: 0, w: SL + kerf, h: SW + kerf }], items: [] }; place(s, q, kerf, sp); sheets.push(s); }
+    });
+    let bigFree = 0;
+    sheets.forEach(s => s.free.forEach(f => { bigFree = Math.max(bigFree, Math.max(0, f.w - kerf) * Math.max(0, f.h - kerf)); }));
+    const score = sheets.length * 1e12 - bigFree;
+    if (!best || score < best.score) best = { sheets, score };
+  }));
+  return { sheets: best ? best.sheets : [], bad };
+}
+function packBars(pieces, stocks, kerf) {
+  const L = Math.max(...stocks), sizeOf = u => Math.min(...stocks.filter(v => v >= u));
+  const ok = pieces.filter(q => q.len <= L), bad = pieces.filter(q => q.len > L);
+  const run = (order, bestFit) => {
+    const bars = [];
+    order.forEach(q => {
+      let pick = null, rem = Infinity;
+      for (const b of bars) {
+        const u = b.used + kerf + q.len;
+        if (u <= L) { if (!bestFit) { pick = b; break; } if (L - u < rem) { rem = L - u; pick = b; } }
+      }
+      if (pick) { pick.items.push(q); pick.used += kerf + q.len; } else bars.push({ items: [q], used: q.len });
+    });
+    return bars;
+  };
+  let best = null;
+  const consider = bars => {
+    const tot = bars.reduce((s, b) => s + sizeOf(b.used), 0);
+    const sc = tot * 1e4 + bars.length * 10 - Math.max(0, ...bars.map(b => sizeOf(b.used) - b.used)) / 1e4;
+    if (!best || sc < best.sc) best = { bars, sc };
+  };
+  const dec = ok.slice().sort((a, c) => c.len - a.len);
+  consider(run(dec, false));
+  consider(run(dec, true));
+  let sd = 11;
+  const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let t = 0; t < 160; t++) { const o = ok.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = o[i]; o[i] = o[j]; o[j] = tmp; } consider(run(o, t % 2 === 1)); }
+  const bars = best ? best.bars : [];
+  bars.forEach(b => { b.L = sizeOf(b.used); b.items.sort((a, c) => c.len - a.len); });
+  bars.sort((a, c) => c.L - a.L || c.used - a.used);
+  const counts = {};
+  bars.forEach(b => { counts[b.L] = (counts[b.L] || 0) + 1; });
+  const buy = Object.keys(counts).map(Number).sort((a, c) => a - c).map(k => `${counts[k]} × ${k / 1000} m`);
+  return { bars, bad, L, stocks, buy, metres: bars.reduce((s, b) => s + b.L, 0) / 1000, need: ok.reduce((s, q) => s + q.len, 0) / 1000 };
+}
+
+function stageInfo(M, s) {
+  const p = M.p, n = M.n, free = p.mode !== 'wall', SC = screwSet(p);
+  const join = `two ${SC.frame} screws through each rail into each post`;
+  const marks = M.lv.map(h => cm(h - p.T)).join(', ');
+  if (s <= 1) {
+    const pre = p.strip ? `Glue and screw each post together from two strips. ` : '';
+    if (free) {
+      const id = r => (M.posts.find(q => q.role === r) || {}).id;
+      if (M.endBrace) return { title: 'Mark the posts, stand the end ladders', text: `${pre}Square a line across all ${M.posts.length} posts at ${marks} cm. Build the two end ladders flat on the floor: two posts, a rung just under the bottom and top rail marks, and a diagonal between the rungs (${id('door')} with ${id('swdoor')}, ${id('wend')} with ${id('wrear')}). Stand them up, then stand the other posts and clamp a scrap batten across them until the rails go on.` };
+      return { title: 'Mark the posts, stand them up', text: `${pre}Square a line across all ${M.posts.length} posts at ${marks} cm, stand them on their floor marks and clamp scrap battens across them until the rails go on.` };
+    }
+    return { title: 'Mark the heights, stand the posts', text: `Mark the top of every cleat on the back and side walls at ${marks} cm. ${pre}Cut ${pl(M.posts.length, 'post')} to ${M.top} mm and stand them plumb on their floor marks; fix the ones against a wall with 3 plugs each.` };
+  }
+  if (s >= M.final) return { title: 'Finished', text: `${M.area.toFixed(1)} m² of shelf on ${pl(n, 'level')}. Drag to orbit, scroll or pinch to zoom, right-drag to pan, hover or tap a part for its size. Scrub the slider to watch it go together.` };
+  const i = Math.floor((s - 2) / 2), L = i + 1, h = M.lv[i];
+  const g = c => M.parts.find(q => q.L === L && q.code === c);
+  const C = g('C'), Dc = g('D'), E = g('E'), F = g('F'), A = g('A'), B = g('B');
+  const nG = M.bearers.filter(q => q.L === L).length;
+  if ((s - 2) % 2 === 0) {
+    if (free) {
+      const base = `Rails all round with their top edge at ${cm(h - p.T)} cm: ${E.tag} and ${C.tag} (${E.len} mm) along the back unit, ${F.tag} and ${Dc.tag} (${F.len} mm) along the side run, ${join}.`;
+      const nb = M.braces.filter(q => q.stage === 2).length;
+      const br = nb ? (L === 1 ? ` Stand the ${pl(nb, 'diagonal brace')} in the gap between the rear rails and the walls and screw through the rails into them.` : ' Where a rear rail crosses a brace, two more screws through the rail into it.') : '';
+      return { title: `Shelf ${L} of ${n} at ${cm(h)} cm: rails${L === 1 && nb ? ' and braces' : ''}`, text: base + br };
+    }
+    return { title: `Shelf ${L} of ${n} at ${cm(h)} cm: cleats and rails`, text: `Top edge of all four battens at ${cm(h - p.T)} cm. Cleats ${C.tag} (${C.len} mm, back wall) and ${Dc.tag} (${Dc.len} mm, side wall) go on with plugs and screws every 40 cm. Rails ${E.tag} (${E.len} mm) and ${F.tag} (${F.len} mm) go behind the posts, ${join}.` };
+  }
+  const intoG = nG ? ' The bearers glued under the boards drop in between the rails.' : '';
+  const tip = M.endBrace && L < n ? ' Keep the open end of each board tipped up a little until it is past the top rung, then lay it flat.' : '';
+  if (free) return { title: `Shelf ${L} of ${n}: lay the boards`, text: `Lower back board ${A.tag} (${A.len} × ${A.wid}) and side board ${B.tag} (${B.len} × ${B.wid}) onto their rails from above, before the next rails go on.${tip}${intoG} Screw down every 30 cm with ${SC.board} screws.` };
+  return { title: `Shelf ${L} of ${n}: lay the boards`, text: `Tilt back board ${A.tag} (${A.len} × ${A.wid}) in on edge between the posts and lay it on its rail and cleat, then side board ${B.tag} (${B.len} × ${B.wid}).${intoG} Screw down every 30 cm with ${SC.board} screws.` };
+}
+
+/* ---------- 3D view ---------- */
+function View3D() {
+  const cv = $('#cv');
+  if (!window.THREE || !THREE.OrbitControls || !THREE.CSS2DRenderer) return null;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.domElement.className = 'gl';
+  cv.prepend(renderer.domElement);
+  const lr = new THREE.CSS2DRenderer();
+  lr.domElement.className = 'lbls';
+  cv.appendChild(lr.domElement);
+  const tip = $('#tip');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, 1.6, 0.05, 80);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.1, minDistance: 0.15, maxDistance: 16, maxPolarAngle: Math.PI * 0.497, screenSpacePanning: true });
+  try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; pm.dispose(); } catch (e) { /* lights only */ }
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a98e, 0.25));
+  const sun = new THREE.DirectionalLight(0xfff3df, 0.75);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  scene.add(sun, sun.target);
+  const G = {};
+  ['room', 'parts', 'boxes', 'person', 'dims', 'marks', 'screws'].forEach(k => { G[k] = new THREE.Group(); scene.add(G[k]); });
+  const lin = h => new THREE.Color(h).convertSRGBToLinear();
+  const aniso = renderer.capabilities.getMaxAnisotropy();
+
+  function tex(kind) {
+    const N = 512, c = document.createElement('canvas');
+    c.width = c.height = N;
+    const g = c.getContext('2d');
+    let sd = 1234 + kind.length * 97;
+    const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    const wrap = fn => { for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { g.save(); g.translate(dx, dy); fn(); g.restore(); } };
+    if (kind === 'osb') {
+      g.fillStyle = '#c4a06a'; g.fillRect(0, 0, N, N);
+      const cols = ['#ae8650', '#d5b47c', '#9f7444', '#dfc28f', '#be955c', '#8b673c', '#cda66c', '#e6cd9c'];
+      for (let i = 0; i < 1500; i++) {
+        const x = rnd() * N, y = rnd() * N, w = 16 + rnd() * 64, h = 5 + rnd() * 15, a = (rnd() - 0.5) * 1.1, col = cols[(rnd() * cols.length) | 0], al = 0.5 + rnd() * 0.45;
+        const draw = () => { g.translate(x, y); g.rotate(a); g.globalAlpha = al; g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h); };
+        if (x < 70 || x > N - 70 || y < 70 || y > N - 70) wrap(draw); else { g.save(); draw(); g.restore(); }
+      }
+      g.globalAlpha = 1;
+    } else {
+      const ply = kind === 'ply';
+      g.fillStyle = ply ? '#e8d1a5' : '#dfbb82'; g.fillRect(0, 0, N, N);
+      for (let i = 0, nl = ply ? 46 : 70; i < nl; i++) {
+        const y0 = rnd() * N, amp = 2 + rnd() * (ply ? 5 : 9), ph = rnd() * 6.2832, fr = 1 + ((rnd() * 3) | 0);
+        const al = ply ? 0.05 + rnd() * 0.08 : 0.08 + rnd() * 0.17;
+        g.strokeStyle = `rgba(${ply ? '150,110,62' : '138,88,40'},${al.toFixed(3)})`;
+        g.lineWidth = ply ? 1 + rnd() * 3 : 1 + rnd() * 4;
+        for (const dy of [-N, 0, N]) {
+          g.beginPath();
+          for (let x = 0; x <= N; x += 8) { const yy = y0 + dy + amp * Math.sin((x / N) * 6.2832 * fr + ph); if (x === 0) g.moveTo(x, yy); else g.lineTo(x, yy); }
+          g.stroke();
+        }
+      }
+      if (!ply) for (let i = 0; i < 3; i++) {
+        const x = rnd() * N, y = rnd() * N, r = 5 + rnd() * 7;
+        wrap(() => { const gr = g.createRadialGradient(x, y, 0, x, y, r * 2.4); gr.addColorStop(0, 'rgba(105,66,28,.8)'); gr.addColorStop(0.45, 'rgba(140,95,45,.35)'); gr.addColorStop(1, 'rgba(140,95,45,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r * 2.6, r * 1.3, 0, 0, 6.2832); g.fill(); });
+      }
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = aniso;
+    return t;
+  }
+  const TX = { osb: tex('osb'), ply: tex('ply'), pine: tex('pine') };
+  const std = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.8, metalness: 0, envMapIntensity: 0.55 }, o));
+  const MAT = {
+    osb: std({ map: TX.osb, roughness: 0.9 }),
+    ply: std({ map: TX.ply, roughness: 0.72 }),
+    pal: std({ color: lin('#efede7'), roughness: 0.5 }),
+    post: std({ map: TX.pine, color: lin('#efdfc4') }),
+    rail: std({ map: TX.pine }),
+    cleat: std({ map: TX.pine, color: lin('#e8d9be') }),
+    brace: std({ map: TX.pine, color: lin('#f1e4cc') }),
+    rung: std({ map: TX.pine, color: lin('#eadcc2') }),
+    bearer: std({ map: TX.pine, color: lin('#efe2ca') }),
+    wall: std({ color: lin('#e2dfd8'), roughness: 0.95 }),
+    wallX: std({ color: lin('#e2dfd8'), roughness: 0.95, transparent: true, opacity: 0.14, depthWrite: false }),
+    floor: std({ color: lin('#c9c2b4'), roughness: 0.92 }),
+    person: std({ color: lin('#7d8898'), roughness: 0.85 }),
+  };
+  const EDGE = new THREE.LineBasicMaterial({ color: 0x2a2018, transparent: true, opacity: 0.3 });
+  const DIM = new THREE.LineBasicMaterial({ color: lin('#c4331f') });
+  const MARK = new THREE.LineBasicMaterial({ color: lin('#d23a2c') });
+  const ROOML = new THREE.LineBasicMaterial({ color: lin('#8a857d'), transparent: true, opacity: 0.5 });
+  const flatC = new Map(), varC = new Map();
+  const flat = h => { if (!flatC.has(h)) flatC.set(h, std({ color: lin(h) })); return flatC.get(h); };
+  const variant = (m, k) => {
+    const key = m.uuid + k;
+    if (!varC.has(key)) {
+      const c = m.clone();
+      if (k === 'hi') { c.color = m.color.clone().multiply(lin('#ff9d86')); c.emissive = lin('#6e160a'); c.emissiveIntensity = 0.75; }
+      else if (k === 'gh') { c.transparent = true; c.opacity = 0.26; c.depthWrite = false; }
+      else { c.emissive = lin('#f3c623'); c.emissiveIntensity = 0.35; }
+      varC.set(key, c);
+    }
+    return varC.get(key);
+  };
+
+  let MIR = false, WW = 1250;
+  const X = x => (MIR ? WW - x : x);
+  const V = (x, y, z) => new THREE.Vector3(X(x) / 1000, z / 1000, -y / 1000);
+  function uvBox(sx, sy, sz, S, seed) {
+    const geo = new THREE.BoxGeometry(sx, sy, sz);
+    const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+    const d = [sx, sy, sz], gA = d.indexOf(Math.max(sx, sy, sz));
+    const o1 = ((seed * 0.618034) % 1) * 4, o2 = ((seed * 0.414214) % 1) * 4;
+    for (let i = 0; i < pos.count; i++) {
+      const pv = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+      const na = [Math.abs(nor.getX(i)), Math.abs(nor.getY(i)), Math.abs(nor.getZ(i))];
+      const ax = na.indexOf(Math.max(na[0], na[1], na[2]));
+      const oth = [0, 1, 2].filter(a => a !== ax);
+      let ua = oth[0], va = oth[1];
+      if (oth.includes(gA)) { ua = gA; va = oth[0] === gA ? oth[1] : oth[0]; }
+      uv.setXY(i, pv[ua] / S + o1, pv[va] / S + o2);
+    }
+    uv.needsUpdate = true;
+    return geo;
+  }
+  function mk(b, mat, S, seed, edges) {
+    const xa = Math.min(X(b.x0), X(b.x1)), xb = Math.max(X(b.x0), X(b.x1));
+    const geo = uvBox((xb - xa) / 1000, (b.z1 - b.z0) / 1000, (b.y1 - b.y0) / 1000, S, seed || 1);
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set((xa + xb) / 2000, (b.z0 + b.z1) / 2000, -(b.y0 + b.y1) / 2000);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    if (edges) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), EDGE));
+    return m;
+  }
+  function mkBrace(q, mat, seed) {
+    const A = q.plane === 'x' ? V(q.u0, q.f, q.v0) : V(q.f, q.u0, q.v0);
+    const B = q.plane === 'x' ? V(q.u1, q.f, q.v1) : V(q.f, q.u1, q.v1);
+    const dir = B.clone().sub(A).normalize();
+    const nrm = q.plane === 'x' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+    const yAx = new THREE.Vector3().crossVectors(nrm, dir).normalize();
+    const zAx = new THREE.Vector3().crossVectors(dir, yAx).normalize();
+    const geo = uvBox(q.len / 1000, (q.w || q.t) / 1000, q.t / 1000, 0.7, seed);
+    const m = new THREE.Mesh(geo, mat);
+    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir, yAx, zAx));
+    m.position.copy(A.add(B).multiplyScalar(0.5));
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), EDGE));
+    return m;
+  }
+  function clear(g) {
+    g.traverse(o => { if (o.isCSS2DObject && o.element.parentNode) o.element.parentNode.removeChild(o.element); if (o.geometry) o.geometry.dispose(); });
+    while (g.children.length) g.remove(g.children[0]);
+  }
+
+  let walls = [];
+  function buildRoom(M) {
+    clear(G.room); walls = [];
+    const p = M.p, { W, D, H } = p, wt = 100;
+    const wm = p.xray ? MAT.wallX : MAT.wall;
+    const add = (b, mat, nrm, pt) => { const m = mk(b, mat, 1, 0, false); m.castShadow = false; G.room.add(m); if (nrm) walls.push({ m, n: nrm, pt }); };
+    add({ x0: -wt, x1: W + wt, y0: -wt, y1: D + wt, z0: -40, z1: 0 }, MAT.floor);
+    const sx = MIR ? -1 : 1;
+    add({ x0: -wt, x1: 0, y0: -wt, y1: D + wt, z0: 0, z1: H }, wm, new THREE.Vector3(sx, 0, 0), V(0, D / 2, H / 2));
+    add({ x0: W, x1: W + wt, y0: -wt, y1: D + wt, z0: 0, z1: H }, wm, new THREE.Vector3(-sx, 0, 0), V(W, D / 2, H / 2));
+    add({ x0: 0, x1: W, y0: D, y1: D + wt, z0: 0, z1: H }, wm, new THREE.Vector3(0, 0, 1), V(W / 2, D, H / 2));
+    const nF = new THREE.Vector3(0, 0, -1), pF = V(W / 2, 0, H / 2), d0 = M.door.x0, d1 = d0 + M.door.w, dh = Math.min(2000, H - 120);
+    add({ x0: 0, x1: d0, y0: -wt, y1: 0, z0: 0, z1: H }, wm, nF, pF);
+    add({ x0: d1, x1: W, y0: -wt, y1: 0, z0: 0, z1: H }, wm, nF, pF);
+    add({ x0: d0, x1: d1, y0: -wt, y1: 0, z0: dh, z1: H }, wm, nF, pF);
+    const c = [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [W, D, H], [0, D, H]].map(a => V(a[0], a[1], a[2]));
+    const e = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7];
+    G.room.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(e.map(i => c[i])), ROOML));
+  }
+
+  let meshes = [];
+  function partMat(q) {
+    if (P.color === 'parts') return flat(PARTC[q.kind] || '#999999');
+    if (P.color === 'reach') {
+      if (q.kind !== 'board') return flat('#bdb9b0');
+      const z = q.z1, pp = P.person;
+      return flat(z >= 0.45 * pp && z <= 0.85 * pp ? '#2f9e63' : z >= 0.25 * pp && z <= 1.03 * pp ? '#f3c623' : '#d23a2c');
+    }
+    if (q.kind === 'board' || q.kind === 'panel') return MAT[P.board] || MAT.osb;
+    return MAT[q.kind] || MAT.rail;
+  }
+  function buildParts(M) {
+    clear(G.parts); meshes = [];
+    M.parts.forEach((q, i) => {
+      const S = q.kind === 'board' || q.kind === 'panel' ? (P.board === 'ply' ? 0.9 : 0.45) : 0.7;
+      const mat = partMat(q), m = q.kind === 'brace' ? mkBrace(q, mat, i + 1) : mk(q, mat, S, i + 1, true);
+      if (q.kind === 'post' && P.strip) {
+        const hy = (q.z1 - q.z0) / 2000, hz = (q.y1 - q.y0) / 2000 + 0.0004;
+        m.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -hy, hz), new THREE.Vector3(0, hy, hz), new THREE.Vector3(0, -hy, -hz), new THREE.Vector3(0, hy, -hz)]), EDGE));
+      }
+      m.userData = { q, base: mat, y: m.position.y };
+      G.parts.add(m); meshes.push(m);
+    });
+  }
+
+  let boxMeshes = [];
+  const BOXC = ['#9fb8ca', '#d9c8a2', '#abc4a3', '#c8b5c7', '#dfb79f'];
+  const darker = h => { const c = new THREE.Color(h); c.multiplyScalar(0.85); return '#' + c.getHexString(); };
+  function buildBoxes(M) {
+    clear(G.boxes); boxMeshes = [];
+    M.boxes.forEach((bx, i) => {
+      const col = BOXC[i % BOXC.length];
+      const body = mk({ x0: bx.x0 + 6, x1: bx.x1 - 6, y0: bx.y0 + 6, y1: bx.y1 - 6, z0: bx.z0, z1: bx.z1 - 14 }, flat(col), 1, 0, true);
+      const lid = mk({ x0: bx.x0, x1: bx.x1, y0: bx.y0, y1: bx.y1, z0: bx.z1 - 14, z1: bx.z1 }, flat(darker(col)), 1, 0, true);
+      [body, lid].forEach(m => { m.userData = { box: bx, base: m.material }; G.boxes.add(m); boxMeshes.push(m); });
+    });
+  }
+
+  function buildPerson(M) {
+    clear(G.person);
+    const pg = new THREE.Group();
+    const add = (geo, x, y, z, sc) => { const o = new THREE.Mesh(geo, MAT.person); o.position.set(x, y, z); if (sc) o.scale.set(sc[0], sc[1], sc[2]); o.castShadow = true; pg.add(o); return o; };
+    const cap = (r, l) => new THREE.CapsuleGeometry(r, Math.max(0.001, l), 6, 14);
+    [-1, 1].forEach(sx => {
+      add(cap(0.06, 0.68), sx * 0.09, 0.45, 0);
+      add(new THREE.BoxGeometry(0.1, 0.06, 0.25), sx * 0.09, 0.03, -0.06);
+      const a = add(cap(0.045, 0.51), sx * 0.245, 1.13, 0); a.rotation.z = sx * 0.07;
+    });
+    add(cap(0.15, 0.32), 0, 1.15, 0, [1.25, 1, 0.62]);
+    add(new THREE.CylinderGeometry(0.05, 0.055, 0.12, 14), 0, 1.5, 0);
+    add(new THREE.SphereGeometry(0.105, 22, 16), 0, 1.672, 0);
+    pg.scale.setScalar(P.person / 1780);
+    pg.rotation.y = (MIR ? -1 : 1) * 0.5;
+    pg.position.copy(V(M.personX, M.personY, 0));
+    G.person.add(pg);
+  }
+
+  function lab(text, pos, cls) {
+    const d = document.createElement('div');
+    d.className = 'lb' + (cls ? ' ' + cls : '');
+    d.textContent = text;
+    const o = new THREE.CSS2DObject(d);
+    o.position.copy(pos);
+    return o;
+  }
+  function dline(a, c, text, tk) {
+    const A = V(a[0], a[1], a[2]), C = V(c[0], c[1], c[2]);
+    const t = new THREE.Vector3((MIR ? -1 : 1) * tk[0], tk[2], -tk[1]).multiplyScalar(0.035);
+    const pts = [A, C, A.clone().add(t), A.clone().sub(t), C.clone().add(t), C.clone().sub(t)];
+    G.dims.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), DIM));
+    G.dims.add(lab(text, A.clone().add(C).multiplyScalar(0.5)));
+  }
+  function buildDims(M) {
+    clear(G.dims);
+    const p = M.p, { W, D, H, Bd, Sd } = p, top = M.top;
+    dline([0, 0, H], [W, 0, H], cm(W) + ' cm', [0, 0, 1]);
+    dline([W, 0, H], [W, D, H], cm(D) + ' cm', [0, 0, 1]);
+    dline([W, D, 0], [W, D, H], cm(H) + ' cm', [1, 0, 0]);
+    dline([M.wend.x0 - 130, M.aY0, top + 15], [M.wend.x0 - 130, M.aY1, top + 15], cm(Bd), [1, 0, 0]);
+    dline([M.bX0, M.sY0 + 170, top + 15], [M.bX1, M.sY0 + 170, top + 15], cm(Sd), [0, 1, 0]);
+    const ay = Math.max(250, M.fY0 - 320);
+    dline([M.px1, ay, 6], [W, ay, 6], 'walkway ' + cm(W - M.px1), [0, 1, 0]);
+    M.lv.forEach(h => G.dims.add(lab(cm(h), V((M.wend.x0 + M.wend.x1) / 2, M.fY0 - 40, h), 'lv')));
+    G.dims.add(lab('blind corner', V((M.bX0 + M.px1) / 2, (M.aY0 + M.aY1) / 2, top + 40), 'bc'));
+  }
+  function setDims(on) { G.dims.visible = on; G.dims.traverse(o => { if (o.isCSS2DObject) o.visible = on; }); }
+
+  function buildMarks(M) {
+    clear(G.marks);
+    const p = M.p, pts = [];
+    const ring = (q, z) => { const c = [[q.x0 - 3, q.y0 - 3], [q.x1 + 3, q.y0 - 3], [q.x1 + 3, q.y1 + 3], [q.x0 - 3, q.y1 + 3]]; for (let i = 0; i < 4; i++) { const a = c[i], d = c[(i + 1) % 4]; pts.push(V(a[0], a[1], z), V(d[0], d[1], z)); } };
+    if (p.mode === 'wall') M.lv.forEach(h => { const z = h - p.T; pts.push(V(4, M.sY0, z), V(4, M.aY0, z), V(GAP, p.D - 4, z), V(p.W - GAP, p.D - 4, z)); });
+    else M.posts.forEach(q => M.lv.forEach(h => ring(q, h - p.T)));
+    M.posts.forEach(q => ring(q, 3));
+    G.marks.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), MARK));
+  }
+
+  function placeSun(p) {
+    sun.position.copy(V(p.W + 1600, -1900, p.H + 2800));
+    sun.target.position.copy(V(p.W / 2, p.D / 2, p.H * 0.3));
+    const r = Math.max(p.W, p.D, p.H) / 1000 * 0.9 + 0.6, sc = sun.shadow.camera;
+    sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 0.1; sc.far = 16;
+    sc.updateProjectionMatrix();
+  }
+
+  let stage = 1, final = 1, hover = null, anims = [];
+  const curMat = m => { const b = stage < final && m.userData.q.stage === stage ? variant(m.userData.base, 'hi') : m.userData.base; return P.screws ? variant(b, 'gh') : b; };
+  let scr = null;
+  const sm4 = new THREE.Matrix4(), sq = new THREE.Quaternion(), sUp = new THREE.Vector3(0, 1, 0), sSc = new THREE.Vector3(), sPos = new THREE.Vector3(), sDir = new THREE.Vector3();
+  function buildScrews(M) {
+    clear(G.screws); scr = null;
+    const list = M.screws || [];
+    if (!list.length) return;
+    const shG = new THREE.CylinderGeometry(1, 1, 1, 8); shG.translate(0, 0.5, 0);
+    const hdG = new THREE.CylinderGeometry(1, 1, 1, 16); hdG.translate(0, 0.5, 0);
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.3 });
+    const shaft = new THREE.InstancedMesh(shG, mat, list.length), head = new THREE.InstancedMesh(hdG, mat, list.length);
+    shaft.frustumCulled = head.frustumCulled = false;
+    list.forEach((s, i) => { const c = lin(screwColor(M, s.spec)); shaft.setColorAt(i, c); head.setColorAt(i, c); });
+    G.screws.add(shaft, head);
+    scr = { shaft, head, list };
+    placeScrews();
+  }
+  function placeScrews() {
+    G.screws.visible = !!P.screws;
+    if (!scr) return;
+    scr.list.forEach((s, i) => {
+      const on = s.stage <= stage, r = Math.max(s.d * 0.8, 3.2) / 1000, R = Math.max(s.d * 1.6, 7) / 1000, hd = 0.0024, z = 1e-6;
+      sDir.set((MIR ? -1 : 1) * s.dx, s.dz, -s.dy).normalize();
+      sq.setFromUnitVectors(sUp, sDir);
+      sPos.copy(V(s.x, s.y, s.z));
+      sm4.compose(sPos, sq, sSc.set(on ? r : z, on ? s.len / 1000 : z, on ? r : z)); scr.shaft.setMatrixAt(i, sm4);
+      sPos.addScaledVector(sDir, -hd);
+      sm4.compose(sPos, sq, sSc.set(on ? R : z, on ? hd : z, on ? R : z)); scr.head.setMatrixAt(i, sm4);
+    });
+    scr.shaft.instanceMatrix.needsUpdate = scr.head.instanceMatrix.needsUpdate = true;
+  }
+  function applyStage(s, anim) {
+    stage = clamp(s, 1, final);
+    hover = null; tip.hidden = true; anims = [];
+    const now = performance.now();
+    meshes.forEach(m => {
+      const q = m.userData.q;
+      m.visible = q.stage <= stage;
+      m.material = curMat(m);
+      m.position.y = m.userData.y;
+      if (anim && !RM.matches && stage < final && q.stage === stage) { m.userData.t0 = now; m.userData.dy = q.kind === 'post' || q.kind === 'panel' ? 0.6 : 0.3; anims.push(m); }
+    });
+    G.boxes.visible = P.boxes && stage >= final;
+    G.marks.visible = stage < final;
+    placeScrews();
+  }
+  function setHover(m) {
+    if (hover === m) return;
+    if (hover) hover.material = hover.userData.box ? hover.userData.base : curMat(hover);
+    hover = m;
+    if (m) m.material = variant(m.userData.box ? m.userData.base : curMat(m), 'hv');
+  }
+  function tipHTML(m) {
+    if (m.screw) { const s = m.screw; return `<b>${s.kind === 'plug' ? '8 mm plug with a 6 × 80 screw' : `${s.spec} mm screw`}</b><br>${esc(s.what)}`; }
+    const u = m.userData;
+    if (u.box) return `<b>Box 57 × 39 × ${cm(u.box.h)} cm</b><br>on shelf ${u.box.L}`;
+    const q = u.q;
+    const sec = P.strip ? `${P.rt} × ${P.rh}` : `${P.b} × ${P.b}`;
+    if (q.kind === 'post') return `<b>${q.pid}: post</b><br>${P.strip ? `two ${sec} strips glued, ${2 * P.rt} × ${P.rh}` : sec} × ${q.len} mm<br>${ROLE[q.role] || ''}`;
+    if (q.kind === 'board') return `<b>${q.tag}: ${q.name.toLowerCase()}, shelf ${q.L}</b><br>${q.len} × ${q.wid} × ${P.T} mm<br>top at ${cm(q.z1)} cm`;
+    if (q.kind === 'panel') return `<b>${q.tag}: ${q.name.toLowerCase()}</b><br>${q.wid} × ${q.len} × ${P.T} mm<br>${esc(q.where)}`;
+    if (q.kind === 'brace') return `<b>${q.tag}: diagonal brace</b><br>${sec} × ${q.len} mm, square ends<br>${q.where}${q.stage === 1 ? ', between the rungs' : ''}`;
+    if (q.kind === 'rung') return `<b>${q.tag}: end rung, ${q.L === 1 ? 'bottom' : 'top'}</b><br>${sec} × ${q.len} mm<br>${q.where}, under the rails`;
+    if (q.kind === 'bearer') return `<b>${q.tag}: cross bearer, shelf ${q.L}</b><br>${sec} × ${q.len} mm, on edge<br>${q.where.replace('under the ', 'glued under the ').replace('boards', 'board')}`;
+    return `<b>${q.tag}: ${q.name.toLowerCase()}, shelf ${q.L}</b><br>${sec} × ${q.len} mm${P.strip ? ', on edge' : ''}<br>top edge at ${cm(q.z1)} cm`;
+  }
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pickAt(x, y) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    if (P.screws && scr) {
+      const hs = ray.intersectObjects([scr.head, scr.shaft], false).find(h => h.instanceId != null && scr.list[h.instanceId].stage <= stage);
+      if (hs) return { screw: scr.list[hs.instanceId] };
+    }
+    const list = meshes.filter(m => m.visible);
+    if (G.boxes.visible) boxMeshes.forEach(m => list.push(m));
+    const h = ray.intersectObjects(list, false)[0];
+    return h ? h.object : null;
+  }
+  function showTip(m, x, y) {
+    if (!m) { tip.hidden = true; return; }
+    const r = cv.getBoundingClientRect();
+    tip.innerHTML = tipHTML(m);
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let lx = x - r.left + 14, ly = y - r.top + 14;
+    if (lx + w > r.width - 6) lx = x - r.left - w - 14;
+    if (ly + h > r.height - 6) ly = y - r.top - h - 14;
+    tip.style.left = Math.max(6, lx) + 'px';
+    tip.style.top = Math.max(6, ly) + 'px';
+  }
+  const el = renderer.domElement;
+  let down = null;
+  el.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || e.buttons) return;
+    const m = pickAt(e.clientX, e.clientY);
+    setHover(m && m.isMesh ? m : null); showTip(m, e.clientX, e.clientY);
+    el.style.cursor = m ? 'pointer' : 'grab';
+  });
+  el.addEventListener('pointerleave', () => { setHover(null); tip.hidden = true; });
+  el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (e.pointerType === 'mouse') { setHover(null); tip.hidden = true; } });
+  el.addEventListener('pointerup', e => {
+    if (!down) return;
+    const d = Math.hypot(e.clientX - down.x, e.clientY - down.y), quick = performance.now() - down.t < 450;
+    down = null;
+    if (e.pointerType !== 'mouse' && d < 8 && quick) { const m = pickAt(e.clientX, e.clientY); setHover(m && m.isMesh ? m : null); showTip(m, e.clientX, e.clientY); }
+  });
+
+  let tween = null, onManual = null, doorMode = false;
+  const setNear = v => { if (Math.abs(camera.near - v) > 1e-4) { camera.near = v; camera.updateProjectionMatrix(); } };
+  controls.addEventListener('start', () => { tween = null; setNear(0.05); if (onManual) onManual(); });
+  function pose(name) {
+    const p = P, w = p.W / 1000, d = p.D / 1000, h = p.H / 1000;
+    const fv = camera.fov * Math.PI / 180, fh = 2 * Math.atan(Math.tan(fv / 2) * camera.aspect);
+    const fit = (a, c) => Math.max(a / (2 * Math.tan(fh / 2)), c / (2 * Math.tan(fv / 2)));
+    const sx = MIR ? -1 : 1;
+    let pos, tgt, near = 0.05;
+    if (name === 'plan') { tgt = V(p.W / 2, p.D / 2, 0); pos = tgt.clone().add(new THREE.Vector3(0, h + fit(w + 0.45, d + 0.45) * 1.05, 0.003)); }
+    else if (name === 'back') { tgt = V(p.W / 2, p.D, p.H * 0.48); pos = tgt.clone().add(new THREE.Vector3(0, 0.05, fit(w + 0.5, h + 0.35) * 1.04)); near = pos.z + (M.fY0 - 60) / 1000; }
+    else if (name === 'side') { const run = (p.D - p.y0) / 1000; tgt = V(0, (p.y0 + p.D) / 2, p.H * 0.48); pos = tgt.clone().add(new THREE.Vector3(sx * fit(run + 0.45, h + 0.35) * 1.04, 0.05, 0)); near = Math.abs(pos.x - X(M.px1 + 60) / 1000); }
+    else if (name === 'door') { tgt = V(p.W * 0.45, p.D * 0.8, 900); pos = V(M.px1 + (p.W - M.px1) * 0.45, -1500, 1650); }
+    else { tgt = V(p.W * 0.46, p.D * 0.56, p.H * 0.36); const R = 0.5 * Math.hypot(w, d, h); pos = tgt.clone().add(new THREE.Vector3(sx * 0.9, 0.78, 1.05).normalize().multiplyScalar(R / Math.sin(Math.min(fv, fh) / 2) * 0.98)); }
+    return { pos, tgt, near: Math.max(0.05, near) };
+  }
+  function view(name, instant) {
+    doorMode = name === 'door';
+    G.person.visible = P.showPerson && !doorMode;
+    const v = pose(name);
+    if (instant || RM.matches) { tween = null; setNear(v.near); camera.position.copy(v.pos); controls.target.copy(v.tgt); controls.update(); return; }
+    setNear(0.05);
+    tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: v.pos, t1: v.tgt, near: v.near, s: performance.now() };
+  }
+  function focusOn(pt, off) {
+    doorMode = false; G.person.visible = false;
+    const tgt = V(pt[0], pt[1], pt[2]), pos = V(pt[0] + off[0], pt[1] + off[1], pt[2] + off[2]);
+    if (RM.matches) { tween = null; setNear(0.02); camera.position.copy(pos); controls.target.copy(tgt); controls.update(); return; }
+    setNear(0.02);
+    tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, near: 0.02, s: performance.now() };
+  }
+  function size() {
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    lr.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  const sizeObs = new ResizeObserver(size);
+  sizeObs.observe(cv);
+  function theme() {
+    const c = getComputedStyle($('#probe')).backgroundColor;
+    try { scene.background = new THREE.Color(c); } catch (e) { scene.background = new THREE.Color(0xebeae5); }
+  }
+  const tmp = new THREE.Vector3();
+  function loop() {
+    requestAnimationFrame(loop);
+    const now = performance.now();
+    if (tween) {
+      const k = clamp((now - tween.s) / 750, 0, 1), e = k < 0.5 ? 4 * k * k * k : 1 - ((-2 * k + 2) ** 3) / 2;
+      camera.position.lerpVectors(tween.p0, tween.p1, e);
+      controls.target.lerpVectors(tween.t0, tween.t1, e);
+      if (k >= 1) { setNear(tween.near); tween = null; }
+    }
+    controls.update();
+    if (anims.length) anims = anims.filter(m => { const k = clamp((now - m.userData.t0) / 480, 0, 1), e = 1 - (1 - k) ** 3; m.position.y = m.userData.y + m.userData.dy * (1 - e); return k < 1; });
+    walls.forEach(w => { w.m.visible = P.xray || tmp.copy(camera.position).sub(w.pt).dot(w.n) > 0; });
+    renderer.render(scene, camera);
+    lr.render(scene, camera);
+  }
+  function update(M, first, s) {
+    MIR = M.p.side === 'right'; WW = M.p.W; final = M.final;
+    buildRoom(M); buildParts(M); buildScrews(M); buildBoxes(M); buildPerson(M); buildDims(M); buildMarks(M); placeSun(M.p);
+    G.person.visible = P.showPerson && !doorMode;
+    setDims(P.dims);
+    applyStage(s, false);
+    if (first) { theme(); size(); view('iso', true); }
+  }
+  size();
+  loop();
+  return {
+    update, view, setDims, theme, focusOn,
+    setStage: (s, a) => applyStage(s, a),
+    setPerson: v => { G.person.visible = v && !doorMode; },
+    setBoxes: () => { G.boxes.visible = P.boxes && stage >= final; },
+    onManual: f => { onManual = f; },
+  };
+}
+
+/* ---------- 2D drawings ---------- */
+const tw = s => String(s).length * 7 + 8;
+const SV = {
+  r: (x, y, w, h, c, ex) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0, w))}" height="${n1(Math.max(0, h))}" class="${c}"${ex ? ' ' + ex : ''}/>`,
+  l: (x1, y1, x2, y2, c) => `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}"/>`,
+  t: (x, y, s, c, a, rot) => (rot ? `<text transform="translate(${n1(x)} ${n1(y)}) rotate(${rot})" text-anchor="${a || 'middle'}" class="${c}">${esc(s)}</text>` : `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${a || 'middle'}" class="${c}">${esc(s)}</text>`),
+};
+function hdim(xs, yRef, yL, labs) {
+  const d = yL > yRef ? 1 : -1;
+  let s = '';
+  xs.forEach(x => { s += SV.l(x, yRef + d * 3, x, yL + d * 5, 'ext'); });
+  s += SV.l(xs[0], yL, xs[xs.length - 1], yL, 'dl');
+  xs.forEach(x => { s += SV.l(x - 4, yL + 4, x + 4, yL - 4, 'tk'); });
+  for (let i = 0; i < xs.length - 1; i++) { const t = labs[i]; if (t && xs[i + 1] - xs[i] >= tw(t)) s += SV.t((xs[i] + xs[i + 1]) / 2, yL - 5, t, 'dt'); }
+  return s;
+}
+function vdim(ys, xRef, xL, labs) {
+  const d = xL > xRef ? 1 : -1;
+  let s = '';
+  ys.forEach(y => { s += SV.l(xRef + d * 3, y, xL + d * 5, y, 'ext'); });
+  s += SV.l(xL, ys[0], xL, ys[ys.length - 1], 'dl');
+  ys.forEach(y => { s += SV.l(xL - 4, y + 4, xL + 4, y - 4, 'tk'); });
+  for (let i = 0; i < ys.length - 1; i++) { const t = labs[i]; if (t && Math.abs(ys[i + 1] - ys[i]) >= tw(t)) s += SV.t(xL - 5, (ys[i] + ys[i + 1]) / 2, t, 'dt', 'middle', -90); }
+  return s;
+}
+const chainH = (vals, map, yRef, yL) => { const u = [...new Set(vals)].map(v => ({ v, px: map(v) })).sort((a, c) => a.px - c.px); return hdim(u.map(o => o.px), yRef, yL, u.slice(1).map((o, i) => cm(Math.abs(o.v - u[i].v)))); };
+const chainV = (vals, map, xRef, xL) => { const u = [...new Set(vals)].map(v => ({ v, px: map(v) })).sort((a, c) => a.px - c.px); return vdim(u.map(o => o.px), xRef, xL, u.slice(1).map((o, i) => cm(Math.abs(o.v - u[i].v)))); };
+function setSvg(svg, w, h, body) { svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = body; }
+const topOf = (M, code) => M.parts.filter(q => q.code === code && q.L === M.n)[0];
+
+function drawPlan(svg, M, W0) {
+  const p = M.p, { W, D } = p, wt = 110, L = p.side === 'left';
+  const w = Math.max(240, W0), mL = 50, mR = 50, mT = 40, mB = 48;
+  const s = Math.min((w - mL - mR) / (W + 2 * wt), 600 / (D + 2 * wt));
+  const dw = (W + 2 * wt) * s, h = Math.round(mT + mB + (D + 2 * wt) * s);
+  const ox = (w - dw) / 2 + wt * s, oy = mT + wt * s;
+  const X = x => ox + (L ? x : W - x) * s, Y = y => oy + (D - y) * s;
+  const R = (x0, x1, y0, y1, c, ex) => { const a = X(x0), d = X(x1); return SV.r(Math.min(a, d), Y(y1), Math.abs(d - a), (y1 - y0) * s, c, ex); };
+  const cx = (a, c) => (X(a) + X(c)) / 2, cy = (a, c) => (Y(a) + Y(c)) / 2;
+  const A = topOf(M, 'A'), B = M.parts.filter(q => q.code === 'B').sort((a, c) => c.len - a.len)[0];
+  let o = '<defs><pattern id="hp-plan" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="hl"/></pattern></defs>';
+  o += R(-wt, 0, -wt, D + wt, 'wl') + R(W, W + wt, -wt, D + wt, 'wl') + R(0, W, D, D + wt, 'wl');
+  o += R(0, M.door.x0, -wt, 0, 'wl') + R(M.door.x0 + M.door.w, W, -wt, 0, 'wl');
+  o += R(A.x0, A.x1, A.y0, A.y1, 'bd') + R(B.x0, B.x1, B.y0, B.y1, 'bd');
+  o += R(A.x0, B.x1, A.y0, A.y1, 'hz', 'fill="url(#hp-plan)"');
+  M.parts.filter(q => q.L === M.n && (q.kind === 'rail' || q.kind === 'cleat' || q.kind === 'rung' || q.kind === 'bearer')).forEach(q => { o += R(q.x0, q.x1, q.y0, q.y1, 'hid'); });
+  if (M.tallY) o += SV.l(X(B.x0), Y(M.tallY), X(B.x1), Y(M.tallY), 'hidl');
+  M.panels.forEach(q => { o += R(q.x0, q.x1, q.y0, q.y1, 'pnl'); });
+  M.braces.forEach(q => { o += q.plane === 'x' ? SV.l(X(q.u0), Y(q.f), X(q.u1), Y(q.f), 'brl') : SV.l(X(q.f), Y(q.u0), X(q.f), Y(q.u1), 'brl'); });
+  M.posts.forEach(q => { o += R(q.x0, q.x1, q.y0, q.y1, 'pst'); });
+  M.posts.forEach(q => {
+    const midY = Y((q.y0 + q.y1) / 2) + 4.5;
+    if (q.lines.includes('sf')) o += SV.t(X(q.x1) + (L ? 5 : -5), midY, q.id, 'lbl', L ? 'start' : 'end');
+    else if (q.lines.includes('sw') && !q.lines.includes('br')) o += SV.t(X(q.x1) + (L ? 5 : -5), midY, q.id, 'lbl', L ? 'start' : 'end');
+    else if (q.lines.includes('br')) o += SV.t(cx(q.x0, q.x1), Y(q.y0) + 15, q.id, 'lbl');
+    else o += SV.t(cx(q.x0, q.x1), Y(q.y0) + 15, q.id, 'lbl');
+  });
+  const t1 = `back shelves, ${cm(p.Bd)} deep`;
+  const room1 = Math.abs(X(A.x1) - X(B.x1)) - 30, t1b = `back, ${cm(p.Bd)} deep`;
+  o += SV.t(cx(B.x1 + p.b, A.x1), cy(A.y0, A.y1) + 4.5, room1 >= tw(t1) ? t1 : room1 >= tw(t1b) ? t1b : 'back', 'lbl');
+  const t2 = `side shelves, ${cm(p.Sd)} deep`;
+  if ((B.y1 - B.y0) * s >= tw(t2) + 60) o += SV.t(cx(B.x0, B.x1) + 4.5, cy(B.y0, B.y1) + 20, t2, 'lbl', 'middle', -90);
+  o += SV.t(cx(M.px1, W), cy(0, M.fY0) + 4.5, 'walkway', 'lbm');
+  o += SV.t(cx(M.door.x0, M.door.x0 + M.door.w), Y(-wt / 2) + 4.5, 'door', 'lbm');
+  const xs = [X(-wt), X(W + wt)].sort((a, c) => a - c);
+  o += chainH([0, W], X, Y(-wt), Y(-wt) + 26);
+  o += chainH([0, M.px1, W], X, Y(D + wt), Y(D + wt) - 22);
+  const aisleOut = L ? xs[1] : xs[0], sideOut = L ? xs[0] : xs[1];
+  o += chainV([0, M.fY0, D], Y, aisleOut, aisleOut + (L ? 24 : -24));
+  o += chainV([0, ...M.posts.filter(q => q.role === 'mid').map(q => q.y0), M.fY0], Y, sideOut, sideOut + (L ? -24 : 24));
+  setSvg(svg, w, h, o);
+}
+function drawElevA(svg, M, W0) {
+  const p = M.p, { W, H, T, b } = p, wt = 110, L = p.side === 'left';
+  const w = Math.max(240, W0), mL = 58, mR = 54, mT = 14, mB = 46;
+  const s = Math.min((w - mL - mR) / (W + 2 * wt), 560 / H);
+  const dw = (W + 2 * wt) * s, h = Math.round(mT + mB + H * s);
+  const ox = mL + Math.max(0, (w - mL - mR - dw) / 2) + wt * s, oy = mT;
+  const X = x => ox + (L ? x : W - x) * s, Z = z => oy + (H - z) * s;
+  const R = (x0, x1, z0, z1, c) => { const a = X(x0), d = X(x1); return SV.r(Math.min(a, d), Z(z1), Math.abs(d - a), (z1 - z0) * s, c); };
+  const xs = [X(-wt), X(W + wt)].sort((a, c) => a - c);
+  let o = R(0, W, 0, H, 'bgw') + R(-wt, 0, 0, H, 'wl') + R(W, W + wt, 0, H, 'wl');
+  o += SV.l(xs[0], Z(0), xs[1], Z(0), 'fl') + SV.l(xs[0], Z(H), xs[1], Z(H), 'cl');
+  M.posts.forEach(q => { if (q.lines.includes('br')) o += R(q.x0, q.x1, 0, M.top, 'pstr'); });
+  M.braces.forEach(q => { if (q.plane === 'x' && q.f > M.aY0) o += SV.l(X(q.u0), Z(q.v0), X(q.u1), Z(q.v1), 'brl'); });
+  M.panels.forEach(q => { if (q.end === 'walk') o += R(q.x0, q.x1, 0, q.z1, 'pnl'); });
+  M.rungs.forEach(q => { if (q.axis === 'y') { const a = Math.min(X(q.x0), X(q.x1)), d = Math.max(X(q.x0), X(q.x1)); o += SV.r(a, Z(q.z1), d - a, (q.z1 - q.z0) * s, 'rgx') + SV.l(a, Z(q.z1), d, Z(q.z0), 'rgl') + SV.l(a, Z(q.z0), d, Z(q.z1), 'rgl'); } });
+  M.parts.forEach(q => { if (q.code === 'E') o += R(q.x0, q.x1, q.z0, q.z1, 'bat'); else if (q.code === 'A') o += R(q.x0, q.x1, q.z0, q.z1, 'bde'); });
+  M.posts.forEach(q => { if (q.lines.includes('bf')) o += R(q.x0, q.x1, 0, M.top, 'pst'); });
+  const xr = xs[1] + 16;
+  o += SV.l(xr, Z(0), xr, Z(H), 'dl');
+  [0, ...M.lv, H].forEach(z => { o += SV.l(xs[1] + 3, Z(z), xr + 5, Z(z), 'ext') + SV.l(xr - 4, Z(z) + 4, xr + 4, Z(z) - 4, 'tk') + SV.t(xr + 8, Z(z) + 4.5, cm(z), 'dt', 'start'); });
+  const xl = xs[0] - 14;
+  M.lv.forEach((z, i) => {
+    const t = i < M.n - 1 ? M.lv[i + 1] - T - b : H, a = Z(z), c = Z(t);
+    o += SV.l(xl, a, xl, c, 'ol') + SV.l(xl - 3, a, xl + 3, a, 'ol') + SV.l(xl - 3, c, xl + 3, c, 'ol');
+    if (a - c >= 16) o += SV.t(xl - 5, (a + c) / 2 + 4.5, cm(t - z), 'om', 'end');
+  });
+  const bx = [0, W];
+  M.posts.forEach(q => { if (q.lines.includes('bf')) bx.push(q.x0, q.x1); });
+  o += chainH(bx, X, Z(0), Z(0) + 26);
+  setSvg(svg, w, h, o);
+}
+function drawElevB(svg, M, W0) {
+  const p = M.p, { D, H } = p, wt = 110, L = p.side === 'left';
+  const w = Math.max(240, W0), mL = 18, mR = 54, mT = 14, mB = 46;
+  const s = Math.min((w - mL - mR) / (D + 2 * wt), 560 / H);
+  const dw = (D + 2 * wt) * s, h = Math.round(mT + mB + H * s);
+  const ox = mL + Math.max(0, (w - mL - mR - dw) / 2) + wt * s, oy = mT;
+  const U = y => ox + (L ? y : D - y) * s, Z = z => oy + (H - z) * s;
+  const R = (y0, y1, z0, z1, c) => { const a = U(y0), d = U(y1); return SV.r(Math.min(a, d), Z(z1), Math.abs(d - a), (z1 - z0) * s, c); };
+  const XB = (y0, y1, z0, z1) => { const a = Math.min(U(y0), U(y1)), d = Math.max(U(y0), U(y1)); return SV.r(a, Z(z1), d - a, (z1 - z0) * s, 'secx') + SV.l(a, Z(z1), d, Z(z0), 'ol') + SV.l(a, Z(z0), d, Z(z1), 'ol'); };
+  const us = [U(-wt), U(D + wt)].sort((a, c) => a - c);
+  let o = R(0, D, 0, H, 'bgw') + R(-wt, 0, 0, H, 'wl') + R(D, D + wt, 0, H, 'wl');
+  o += SV.l(us[0], Z(0), us[1], Z(0), 'fl') + SV.l(us[0], Z(H), us[1], Z(H), 'cl');
+  M.posts.forEach(q => { if (q.lines.includes('sw')) o += R(q.y0, q.y1, 0, M.top, 'pstr'); });
+  M.braces.forEach(q => { if (q.plane === 'y' && q.f < M.px0) o += SV.l(U(q.u0), Z(q.v0), U(q.u1), Z(q.v1), 'brl'); });
+  M.rungs.forEach(q => { if (q.axis === 'x') { const a = Math.min(U(q.y0), U(q.y1)), d = Math.max(U(q.y0), U(q.y1)); o += SV.r(a, Z(q.z1), d - a, (q.z1 - q.z0) * s, 'rgx') + SV.l(a, Z(q.z1), d, Z(q.z0), 'rgl') + SV.l(a, Z(q.z0), d, Z(q.z1), 'rgl'); } });
+  M.panels.forEach(q => { if (q.end === 'door') o += R(q.y0, q.y1, 0, q.z1, 'pnl'); });
+  M.parts.forEach(q => {
+    if (q.code === 'F') o += R(q.y0, q.y1, q.z0, q.z1, 'bat');
+    else if (q.code === 'B') o += R(q.y0, q.y1, q.z0, q.z1, 'bde');
+    else if (q.code === 'A') o += R(q.y0, q.y1, q.z0, q.z1, 'bde');
+    else if (q.code === 'E' || q.code === 'C') o += XB(q.y0, q.y1, q.z0, q.z1);
+  });
+  M.posts.forEach(q => { if (q.lines.includes('sf')) o += R(q.y0, q.y1, 0, M.top, 'pst') + SV.t((U(q.y0) + U(q.y1)) / 2, Z(M.top) - 7, q.id, 'lbl'); });
+  const xr = us[1] + 16;
+  o += SV.l(xr, Z(0), xr, Z(H), 'dl');
+  [0, ...M.lv, H].forEach(z => { o += SV.l(us[1] + 3, Z(z), xr + 5, Z(z), 'ext') + SV.l(xr - 4, Z(z) + 4, xr + 4, Z(z) - 4, 'tk') + SV.t(xr + 8, Z(z) + 4.5, cm(z), 'dt', 'start'); });
+  const ys = [0, M.fY0, D];
+  M.posts.forEach(q => { if (q.role === 'mid') ys.push(q.y0); });
+  o += chainH(ys, U, Z(0), Z(0) + 26);
+  setSvg(svg, w, h, o);
+}
+function drawSheet(svg, S, sh, idx, W0) {
+  if (!S) return;
+  const w = Math.max(200, W0), s = w / sh.L, h = Math.max(40, Math.round(sh.W * s));
+  let o = `<defs><pattern id="hs${idx}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hl"/></pattern></defs>`;
+  o += SV.r(0.5, 0.5, w - 1, h - 1, 'shb', `fill="url(#hs${idx})"`);
+  S.items.forEach(q => {
+    const x = q.x * s, y = q.y * s, ww = q.w * s, hh = q.h * s, d = `${q.len} × ${q.wid}`;
+    o += SV.r(x, y, ww, hh, 'pc pc' + q.tag[0]);
+    if (hh >= 38 && ww >= tw(d)) o += SV.t(x + ww / 2, y + hh / 2 - 2, q.tag, 'pct') + SV.t(x + ww / 2, y + hh / 2 + 15, d, 'pcd');
+    else if (ww >= 22 && hh >= 18) o += SV.t(x + ww / 2, y + hh / 2 + 6, q.tag, 'pct');
+  });
+  setSvg(svg, w, h, o);
+}
+function drawOne(el) {
+  if (!M) return;
+  const k = el.dataset.draw, w = Math.round(el.clientWidth), svg = el.querySelector('svg');
+  if (!w || !svg) return;
+  if (k === 'plan') drawPlan(svg, M, w);
+  else if (k === 'ea') drawElevA(svg, M, w);
+  else if (k === 'eb') drawElevB(svg, M, w);
+  else if (k === 'sheet') drawSheet(svg, M.pack.sheets[+el.dataset.i], SHEETS[M.p.sheet], +el.dataset.i, w);
+}
+const figObs = new ResizeObserver(ents => ents.forEach(e => { const el = e.target, w = Math.round(el.clientWidth); if (w && el._w !== w) { el._w = w; drawOne(el); } }));
+
+/* ---------- panel ---------- */
+let tapeMap = { pt: 14, ph: 400, H: 2200 }, tapeDrag = null;
+function drawTape() {
+  const svg = $('#tape'), Wp = svg.clientWidth || 128, Hp = svg.clientHeight || 430;
+  const H = P.H, pt = 14, pb = 14, ph = Hp - pt - pb, tx = 2, twd = 46;
+  tapeMap = { pt, ph, H };
+  const Y = z => pt + ph * (1 - z / H), ppc = ph / (H / 10);
+  let s = `<rect x="${tx}" y="${pt}" width="${twd}" height="${ph}" rx="3" class="tp"/>`;
+  for (let z = 0; z <= H; z += 10) {
+    const big = z % 100 === 0, mid = z % 50 === 0;
+    if (!mid && ppc < 1.6) continue;
+    const len = big ? 16 : mid ? 10 : 5, y = n1(Y(z));
+    s += `<line x1="${tx + twd}" x2="${tx + twd - len}" y1="${y}" y2="${y}" class="tk"/>`;
+  }
+  const step = ppc * 10 < 16 ? 200 : 100;
+  for (let z = step; z < H; z += step) { if (P.levels.some(h => Math.abs(Y(h) - Y(z)) < 9)) continue; s += `<text x="${tx + 5}" y="${n1(Y(z) + 4.5)}" class="tn${z % 1000 === 0 ? ' tr' : ''}">${z / 10}</text>`; }
+  s += `<line x1="${tx}" x2="${Wp}" y1="${n1(Y(H))}" y2="${n1(Y(H))}" class="ceil"/>`;
+  const n = P.levels.length;
+  P.levels.forEach((h, i) => {
+    const nx = i < n - 1 ? P.levels[i + 1] - P.T - P.rh : H, ya = Y(h), yb = Y(nx);
+    if (ya - yb >= 30) s += `<text x="${tx + twd + 8}" y="${n1((ya + yb) / 2 + 4.5)}" class="to">${cm(nx - h)} clear</text>`;
+  });
+  P.levels.forEach((h, i) => {
+    const y = n1(Y(h));
+    s += `<g class="hd${tapeDrag && tapeDrag.i === i ? ' on' : ''}" data-i="${i}" tabindex="0" role="slider" aria-label="Shelf ${i + 1} height" aria-valuemin="${cm(P.T + P.rh + 20)}" aria-valuemax="${cm(P.H - 60)}" aria-valuenow="${cm(h)}" aria-valuetext="${cm(h)} cm"><rect x="${tx}" y="${n1(y - 1.5)}" width="${Wp - tx - 2}" height="3" class="hb"/><rect x="${Wp - 52}" y="${n1(y - 12)}" width="50" height="24" rx="12" class="hp"/><text x="${Wp - 27}" y="${n1(y + 4.5)}" text-anchor="middle" class="ht">${cm(h)}</text><rect x="${tx}" y="${n1(y - 12)}" width="${Wp - tx}" height="24" fill="transparent"/></g>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${Wp} ${Hp}`);
+  svg.innerHTML = s;
+  if (kbFocus != null) { const g = svg.querySelector(`.hd[data-i="${kbFocus}"]`); kbFocus = null; if (g) g.focus(); }
+}
+function moveLevel(i, z) {
+  const lv = P.levels, mg = P.T + P.rh + 80;
+  const lo = i > 0 ? lv[i - 1] + mg : P.T + P.rh + 20, hi = i < lv.length - 1 ? lv[i + 1] - mg : P.H - 60;
+  lv[i] = clamp(Math.round(z), lo, Math.max(lo, hi));
+  schedule();
+}
+function bindTape() {
+  const svg = $('#tape');
+  const zAt = e => { const r = svg.getBoundingClientRect(); return tapeMap.H * (1 - (e.clientY - r.top - tapeMap.pt) / tapeMap.ph); };
+  svg.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.hd');
+    if (!g) return;
+    e.preventDefault();
+    tapeDrag = { i: +g.dataset.i };
+    try { svg.setPointerCapture(e.pointerId); } catch (er) { /* capture unsupported */ }
+    g.classList.add('on');
+  });
+  svg.addEventListener('pointermove', e => { if (tapeDrag) moveLevel(tapeDrag.i, Math.round(zAt(e) / 10) * 10); });
+  const end = () => { if (!tapeDrag) return; tapeDrag = null; schedule(); };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', end);
+  svg.addEventListener('keydown', e => {
+    const g = e.target.closest && e.target.closest('.hd');
+    if (!g) return;
+    const i = +g.dataset.i, st = e.shiftKey ? 50 : 10;
+    const d = { ArrowUp: st, ArrowRight: st, ArrowDown: -st, ArrowLeft: -st, PageUp: 100, PageDown: -100 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    kbFocus = i;
+    moveLevel(i, P.levels[i] + d);
+  });
+}
+function renderLevels(M) {
+  const host = $('#lvls'), n = P.levels.length;
+  if (host.querySelectorAll('.lvr').length === n && host.contains(document.activeElement)) {
+    P.levels.forEach((h, i) => { const inp = host.querySelector(`#lv-${i}`); if (inp && inp !== document.activeElement) inp.value = cm(h); const o = inp && inp.closest('.lvr').querySelector('.lvo'); if (o) o.textContent = `${cm(M.open(i))} cm clear above`; });
+    return;
+  }
+  host.innerHTML = P.levels.map((h, i) => `<div class="lvr"><label for="lv-${i}">Shelf ${i + 1}</label><span class="unit"><input id="lv-${i}" data-i="${i}" type="number" inputmode="decimal" step="0.5" value="${cm(h)}"> cm</span><button class="x" data-i="${i}" aria-label="Remove shelf ${i + 1}"${n < 2 ? ' disabled' : ''}>×</button><span class="lvo">${cm(M.open(i))} cm clear above</span></div>`).reverse().join('');
+}
+function renderPresets() {
+  $('#presets').innerHTML = PRESETS.map((pr, i) => `<button data-i="${i}" aria-pressed="${pr.levels.join() === P.levels.join()}">${esc(pr.name)}</button>`).join('');
+}
+let hintTimer = 0;
+function flashHint(t) {
+  const h = $('.hint');
+  if (!h.dataset.orig) h.dataset.orig = h.textContent;
+  h.textContent = t;
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { h.textContent = h.dataset.orig; }, 3500);
+}
+function addLevel() {
+  const lv = P.levels, mg = P.T + P.rh + 80, top = P.H - 60;
+  let best = null;
+  for (let i = 0; i < lv.length - 1; i++) { const g = lv[i + 1] - lv[i]; if (g >= 2 * mg && (!best || g > best.g)) best = { g, z: Math.round((lv[i] + lv[i + 1]) / 20) * 10 }; }
+  const above = top - lv[lv.length - 1];
+  if (above >= mg && (!best || above > best.g)) best = { g: above, z: lv[lv.length - 1] + Math.round(Math.min(400, above) / 10) * 10 };
+  if (!best) { flashHint('No room for another shelf. Move some closer together first.'); return; }
+  lv.push(best.z);
+  lv.sort((a, c) => a - c);
+  schedule();
+}
+function syncPanel(M) {
+  const p = M.p;
+  const val = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v; };
+  const rng = (id, v, min, max) => { const el = $(id); el.min = min; el.max = max; el.value = v; };
+  rng('#in-Bd', p.Bd / 10, 30, Math.max(30, Math.min(90, Math.floor((p.D - 800) / 10))));
+  rng('#in-Sd', p.Sd / 10, 20, Math.max(20, Math.min(70, Math.floor((p.W - 2 * p.b - 450) / 10))));
+  rng('#in-y0', p.y0 / 10, 0, Math.max(0, Math.min(60, Math.floor((p.D - p.Bd - 700) / 10))));
+  $('#o-Bd').textContent = cm(p.Bd) + ' cm';
+  $('#o-Sd').textContent = cm(p.Sd) + ' cm';
+  $('#o-y0').textContent = cm(p.y0) + ' cm';
+  $('#in-mid').checked = p.midPost;
+  $('#in-endbr').checked = p.endBrace;
+  $('#row-endbr').hidden = p.mode === 'wall';
+  $('#in-tall').checked = p.tallBay;
+  val('#in-tallTop', p.tallTop / 10);
+  val('#in-W', p.W / 10); val('#in-D', p.D / 10); val('#in-H', p.H / 10);
+  const tSel = $('#in-T'), sSel = $('#in-stock'), sk = p.strip ? 'st' : 'sq';
+  if (tSel.dataset.b !== p.board) { tSel.innerHTML = BOARDS[p.board].thk.map(t => `<option value="${t}">${t} mm</option>`).join(''); tSel.dataset.b = p.board; }
+  if (sSel.dataset.k !== sk) { sSel.innerHTML = '<option value="mix">Mix, least wood</option>' + stk(p).list.map(v => `<option value="${v}">${(v / 1000).toFixed(1)} m</option>`).join(''); sSel.dataset.k = sk; }
+  $('#in-board').value = p.board; tSel.value = String(p.T); $('#in-b').value = p.bat; $('#in-sheet').value = p.sheet; sSel.value = String(p.stock);
+  $('#in-xray').checked = p.xray;
+  val('#in-person', p.person / 10);
+  $$('#seg-side button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === p.side)));
+  $$('#seg-mode button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === p.mode)));
+  $$('#seg-color button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === p.color)));
+  $('#t-dims').setAttribute('aria-pressed', String(p.dims));
+  $('#t-boxes').setAttribute('aria-pressed', String(p.boxes));
+  $('#t-person').setAttribute('aria-pressed', String(p.showPerson));
+  $('#t-screws').setAttribute('aria-pressed', String(p.screws));
+}
+function renderWarn(M) {
+  const el = $('#warns');
+  el.hidden = !M.warn.length;
+  el.innerHTML = M.warn.map(w => `<p>${esc(w)}</p>`).join('');
+}
+function renderKey() {
+  if (P.screws && M && M.screws && M.screws.length) { $('#key').innerHTML = screwSpecs(M).map(sp => `<span><i style="background:${screwColor(M, sp)};border-radius:50%"></i>${esc(sp === '6 × 80' ? 'plug + 6 × 80' : sp)}</span>`).join(''); return; }
+  const hasG = !!(M && M.bearers && M.bearers.length);
+  const sets = { parts: [[PARTC.board, 'boards'], [PARTC.post, 'posts'], [PARTC.rail, 'rails'], [PARTC.cleat, 'cleats'], [PARTC.bearer, 'bearers'], [PARTC.brace, 'bracing']], reach: [['#2f9e63', 'easy reach'], ['#f3c623', 'bend or stretch'], ['#d23a2c', 'kneel or step up']] };
+  let s = sets[P.color];
+  if (s && P.color === 'parts') s = s.filter(([, t]) => (t === 'bearers' ? hasG : P.mode === 'wall' ? t !== 'bracing' : t !== 'cleats'));
+  $('#key').innerHTML = s ? s.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('') : '';
+}
+
+/* ---------- sections ---------- */
+function renderHeader(M) {
+  const p = M.p, other = p.side === 'left' ? 'right' : 'left';
+  $('#h-sub').textContent = `${p.mode === 'wall' ? 'Screwed to the walls' : 'Freestanding, nothing fixed to the walls'}: ${cm(p.Bd)} cm shelves across the back, ${cm(p.Sd)} cm down the ${p.side} side, ${cm(M.walkMid)} cm walkway on the ${other}. Room ${cm(p.W)} × ${cm(p.D)} × ${cm(p.H)} cm.`;
+  const figs = [
+    [`${M.area.toFixed(1)} m²`, `of shelf on ${pl(M.n, 'level')}`],
+    [`${cm(M.walkMid)} cm`, `walkway, ${cm(M.walk)} at the posts`],
+    [String(M.boxes.length), 'boxes of 57 × 39 cm fit'],
+    [`${M.pack.sheets.length} + ${M.bars.bars.length}`, 'sheets and battens to buy'],
+  ];
+  $('#figs').innerHTML = figs.map(([b, s]) => `<div class="fg"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+function renderNotes(M) {
+  const p = M.p, lv = M.lv, n = M.n, per = p.person, free = p.mode !== 'wall';
+  const easy = lv.filter(h => h >= 0.45 * per && h <= 0.85 * per);
+  const ops = lv.slice(1, -1).map((h, i) => M.open(i + 1));
+  const range = ops.length ? (Math.min(...ops) === Math.max(...ops) ? cm(ops[0]) : `${cm(Math.min(...ops))} to ${cm(Math.max(...ops))}`) : '';
+  const depth = free
+    ? `The back shelves are ${cm(p.Bd)} cm deep: about as deep as you can still reach the back of, and they take 57 × 39 cm boxes lengthways. The side shelves are ${cm(p.Sd)} cm and take the same boxes crossways. With a line of posts front and back, the side run takes ${cm(M.px1)} cm of the width and the back unit ${cm(p.D - M.fY0)} cm of the depth, which leaves a ${cm(M.walkMid)} cm walkway, ${cm(M.walk)} at the posts.`
+    : `The back unit is ${cm(p.Bd)} cm deep: about as deep as you can still reach the back of, and it takes 57 × 39 cm boxes lengthways. The side run is ${cm(p.Sd)} cm, roughly a third of the width, and takes the same boxes crossways. That leaves ${cm(M.walkMid)} cm of walkway, ${cm(M.walk)} at the posts.`;
+  const heights = `The bottom shelf is ${cm(lv[0])} cm off the floor, so things stay dry and you can mop under it. Above it there is ${cm(M.open(0))} cm clear at the front${M.open(0) >= 600 ? ' for bulky things' : ''}${range ? `; the shelves higher up have ${range} cm` : ''}. ${easy.length ? `The ${listTxt(easy.map(cm))} cm ${easy.length > 1 ? 'shelves sit' : 'shelf sits'} between waist and shoulder for a ${cm(per)} cm person: daily things go there. ` : ''}The top shelf at ${cm(M.top)} cm leaves ${cm(p.H - M.top)} cm to the ceiling for light, bulky things.`;
+  const postTxt = p.strip ? `, each two ${p.rt} × ${p.rh} strips glued and screwed into one ${2 * p.rt} × ${p.rh} post,` : '';
+  const structure = free
+    ? `Nothing is fixed to the walls. ${pl(M.posts.length, 'post')}${postTxt} carry everything to the floor, with a rail front and back under every shelf, screwed ${p.strip ? 'into' : 'through'} the posts. ${M.endBrace ? `${pl(M.braces.length, 'diagonal brace')}, ${M.braces.length - 2} behind the rear rails and one in each open end, stop the frame leaning like a parallelogram` : `${pl(M.braces.length, 'diagonal brace')} behind the rear rails stop it leaning along the walls; with the end braces off, the open front can still twist`}; the L shape and the walls around it stop it tipping. Both ends stay open, with no end panels.`
+    : `The walls carry the back edges on cleats. ${pl(M.posts.length, 'post')}${postTxt} in the walkway carry the front edges on rails screwed to the back of the posts, so the screws work in shear and need no brackets. No back posts, no notches: every board is a plain rectangle the store's panel saw can cut.`;
+  const bi = M.binfo, A = bi.A, B = bi.B, bname = `${p.T} mm ${BOARDS[p.board].name}`, sagMax = Math.max(A.sag, B.sag);
+  const sagT = `${Math.max(1, Math.ceil(sagMax * 2) / 2)} mm`;
+  let boards;
+  if (!A.n && !B.n) boards = `${bname} spans the ${cm(A.d)} cm between the back rails on its own. With 100 kg per m² of boxes on it, it sags less than ${sagT}, even after years under load.`;
+  else {
+    const who = A.n && B.n ? `each back board gets ${A.n} cross bearers and each side board ${B.n}` : A.n ? `each back board gets ${A.n} cross bearers` : `each side board gets ${B.n} cross bearers`;
+    const rest = A.n && B.n ? '' : A.n ? '; the narrower side boards manage without' : '; the back boards manage without';
+    boards = `${bname} is too bendy to span ${cm(A.n ? A.d : B.d)} cm on its own: it would sag about ${Math.ceil((A.n ? A.bare : B.bare) * 2) / 2} mm under 100 kg per m² over the years. So ${who}, glued and screwed underneath between the rails, and the boards sag less than ${sagT}${rest}. The thickness table in the cut list shows what each thickness needs.`;
+  }
+  const items = [
+    ['Depths', depth],
+    ['Heights', heights],
+    ['One set of levels', `Both legs of the L share the same ${pl(n, 'height')}, so each level is one continuous L-shaped surface, and one pencil line marks every rail.`],
+    ['Structure', structure],
+    ['Boards', boards],
+    ['The corner', `Where the legs meet, each level has a ${cm(M.px1 - M.bX0)} × ${cm(p.Bd)} cm blind corner. Slide things into it along the back unit or from the end of the side run, and keep it for things you rarely need.`],
+  ];
+  $('#notes').innerHTML = items.map(([h, t]) => `<div><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('');
+}
+const sheetKinds = q => q.kind === 'board' || q.kind === 'panel';
+const batPieces = M => M.parts.filter(q => !sheetKinds(q)).flatMap(q => Array.from({ length: q.pieces || 1 }, () => ({ tag: q.tag, len: q.len })));
+const batName = p => (p.strip ? `${p.rt} × ${p.rh} mm pine strips (șipcă)` : `${p.b} × ${p.b} mm planed pine (grindă rindeluită)`);
+function cutText(M) {
+  const p = M.p, sh = SHEETS[p.sheet];
+  const pad = (s, k) => String(s).padEnd(k);
+  const out = ['L-shelving cut list (mm)', '', `Boards: ${p.T} mm ${BOARDS[p.board].name}, from ${sh.L} x ${sh.W} sheets`];
+  M.groups.filter(sheetKinds).forEach(g => out.push(`${pad(g.tag, 4)}${pad(g.name, 19)}${pad(g.qty + ' pcs', 8)}${g.len} x ${g.wid}`));
+  out.push('', `Battens: ${batName(p).replace(/ × /g, ' x ')}${p.strip ? '; each post is 2 strips glued together' : ''}`);
+  M.groups.filter(g => !sheetKinds(g)).forEach(g => out.push(`${pad(g.tag, 4)}${pad(g.name, 19)}${pad(g.qty + ' pcs', 8)}${g.len}`));
+  out.push('', `To buy: ${pl(M.pack.sheets.length, 'sheet')}; battens ${M.bars.buy.join(', ')}`);
+  M.hw.forEach(r => out.push(`${r.item}: ${r.qty}`));
+  return out.join('\n');
+}
+function thicknessRows(M) {
+  const p = M.p, boards = M.parts.filter(q => q.kind === 'board');
+  return BOARDS[p.board].thk.map(t => {
+    let nB = 0, mm = 0, sag = 0;
+    boards.forEach(q => { const d = q.wid - 2 * p.rt, r = bearerPlan(p, t, q.len, d); if (r.k) { nB += r.k + 1; mm += (r.k + 1) * d; } sag = Math.max(sag, r.sag); });
+    return { t, nB, m: mm / 1000, sag };
+  });
+}
+function renderCut(M) {
+  const p = M.p, sh = SHEETS[p.sheet];
+  const lvTxt = g => (g.levels.length ? (g.levels.length === M.n ? 'every shelf' : 'shelves ' + runTxt(g.levels)) : '');
+  const note = g => {
+    if (g.code === 'P') return g.items.map(q => q.pid).join(', ') + (p.strip ? ', two strips each' : '');
+    if (g.kind === 'panel') return g.items.map(q => q.where).join('; ');
+    if (g.kind === 'brace') return listTxt([...new Set(g.items.map(q => q.where))]) + (g.items.some(q => q.stage === 1) ? ', between the rungs' : '') + ', square ends';
+    if (g.kind === 'rung') return `${listTxt([...new Set(g.items.map(q => q.where))])}, bottom and top, under the rails`;
+    if (g.kind === 'bearer') return `${listTxt([...new Set(g.items.map(q => q.where))])}, ${lvTxt(g)}`;
+    return lvTxt(g);
+  };
+  $('#cut-h').textContent = `Cut list: ${pl(M.pack.sheets.length, 'sheet')} and ${pl(M.bars.bars.length, 'batten')}`;
+  $('#tb-boards').innerHTML = M.groups.filter(sheetKinds).map(g => `<tr><td><span class="tag ${g.code}">${g.tag}</span></td><td>${esc(g.name)}<div class="sm">${esc(note(g))}</div></td><td class="n">${g.qty}</td><td class="n">${g.len} × ${g.wid}</td></tr>`).join('');
+  $('#tb-bat').innerHTML = M.groups.filter(g => !sheetKinds(g)).map(g => `<tr><td><span class="tag ${g.code}">${g.tag}</span></td><td>${esc(g.name)}<div class="sm">${esc(note(g))}</div></td><td class="n">${g.qty}</td><td class="n">${g.len}</td></tr>`).join('');
+  $('#mat-boards').textContent = `${p.T} mm ${BOARDS[p.board].name}, cut from ${sh.L} × ${sh.W} mm sheets. ${p.mode === 'wall' ? 'Lengths leave 2 mm at each wall.' : 'Everything stands 5 mm off the walls.'}`;
+  $('#mat-bat').textContent = `${batName(p)}, from ${stockName(p, p.stock)}.${p.strip ? ' Each post is two strips glued and screwed together, so the post counts double.' : ''}`;
+  const bad = M.pack.bad.length + M.bars.bad.length;
+  $('#cut-warn').hidden = !bad;
+  $('#cut-warn').textContent = bad ? `${pl(bad, 'part')} longer than the stock you picked ${bad === 1 ? 'is' : 'are'} left out of the cutting plans below.` : '';
+  const used = S => S.items.reduce((a, q) => a + q.len * q.wid, 0) / (sh.L * sh.W);
+  $('#sheets-note').textContent = `${pl(M.pack.sheets.length, 'sheet')} of ${sh.L} × ${sh.W} mm, 4 mm saw kerf. Every cut runs straight across, so a store panel saw can do them all. Hatched: offcut.`;
+  const host = $('#sheets');
+  $$('.sheet', host).forEach(f => figObs.unobserve(f));
+  host.innerHTML = M.pack.sheets.map((S, i) => `<figure class="sheet" data-draw="sheet" data-i="${i}"><figcaption><b>Sheet ${i + 1}</b> · ${pl(S.items.length, 'piece')} · ${Math.round(used(S) * 100)}% used</figcaption><svg role="img" aria-label="Cutting layout for sheet ${i + 1}"></svg></figure>`).join('');
+  $$('.sheet', host).forEach(f => { f._w = Math.round(f.clientWidth); drawOne(f); figObs.observe(f); });
+  const L = M.bars.L;
+  $('#bars-note').textContent = `${pl(M.bars.bars.length, 'batten')} to buy: ${M.bars.buy.join(' and ')}. 3 mm saw kerf; hatched is offcut.`;
+  $('#bars').innerHTML = M.bars.bars.map((bar, i) => `<div class="bar"><span class="bl">${i + 1}</span><div class="btw"><div class="bt" style="width:${(bar.L / L * 100).toFixed(2)}%">${bar.items.map(q => `<span class="sg ${q.tag[0]}" style="width:${(q.len / bar.L * 100).toFixed(2)}%" title="${q.tag} ${q.len} mm">${q.tag} ${q.len}</span>`).join('')}</div></div><span class="bo">${bar.L / 1000} m${bar.L - bar.used >= 60 ? ', ' + cm(bar.L - bar.used) + ' cm left' : ''}</span></div>`).join('');
+  const pieces = batPieces(M);
+  const rows = stk(p).list.concat(['mix']).map(st => { const r = st === p.stock ? M.bars : packBars(pieces, stockList(p, st), KB); return { st, n: r.bars.length, m: r.metres, off: r.metres ? 1 - r.need / r.metres : 0, bad: r.bad.length, buy: r.buy }; });
+  const okRows = rows.filter(r => !r.bad);
+  const best = okRows.length ? okRows.reduce((a, c) => (c.m < a.m - 1e-9 ? c : a)) : null;
+  $('#tb-stock').innerHTML = rows.map(r => `<tr class="${r === best ? 'best' : ''}"><td>${r.st === 'mix' ? 'Mix of ' + mixTxt(p) : r.st / 1000 + ' m'}${r.st === p.stock ? ', picked' : ''}${r === best ? ', least wood' : ''}${r.st === 'mix' && !r.bad ? `<div class="sm">${esc(r.buy.join(', '))}</div>` : ''}</td><td class="n">${r.bad ? '–' : r.n}</td><td class="n">${r.bad ? 'too short' : r.m.toFixed(1)}</td><td class="n">${r.bad ? '' : Math.round(r.off * 100) + '%'}</td></tr>`).join('');
+  $('#tb-thk').innerHTML = thicknessRows(M).map(r => `<tr><td>${r.t} mm${r.t === p.T ? ', picked' : ''}</td><td class="n">${r.nB || 'none'}</td><td class="n">${r.nB ? r.m.toFixed(1) : '–'}</td><td class="n">${r.sag.toFixed(1)}</td></tr>`).join('');
+  $('#thk-note').textContent = `${BOARDS[p.board].name} on ${p.strip ? `${p.rt} mm` : `${p.b} mm`} rails, with 100 kg per m² of boxes. Bearers are added until no board sags more than 1/180 of its span after years under load; extra batten is the length those bearers take.`;
+  $('#tb-hw').innerHTML = M.hw.map(r => `<tr><td>${esc(r.item)}<div class="sm">${esc(r.use)}</div></td><td class="n">${esc(r.qty)}</td></tr>`).join('');
+  $('#hw-note').textContent = p.mode === 'wall' ? 'Counts include about 10% spare. Plugs and screws suit brick or concrete walls.' : 'Counts include about 10% spare. No wall plugs: nothing goes into the walls.';
+}
+function renderBuild(M) {
+  const p = M.p, free = p.mode !== 'wall', SC = screwSet(p);
+  const join = `two ${SC.frame} screws through each rail into each post`;
+  const heights = `<div class="scroll"><table><thead><tr><th>Shelf</th><th class="n">Shelf top, cm</th><th class="n">Rail top, cm</th><th class="n">Clear above, cm</th><th>Fits</th></tr></thead><tbody>${M.lv.map((h, i) => { const o = M.open(i), bh = BOXH.find(v => v + 15 <= o); return `<tr><td>${i + 1}</td><td class="n">${cm(h)}</td><td class="n">${cm(h - p.T)}</td><td class="n">${cm(o)}</td><td>${o >= 600 ? 'bulky things' : bh ? cm(bh) + ' cm boxes' : 'small things'}</td></tr>`; }).reverse().join('')}</tbody></table></div>`;
+  const id = r => (M.posts.find(q => q.role === r) || {}).id;
+  const mkPosts = p.strip ? `Make the ${M.posts.length} posts first: spread glue on one ${p.rt} × ${p.rh} strip, lay a second on it and screw them together every 25 cm with ${SC.light} screws, staggered, on a flat floor so the posts come out straight. ` : '';
+  const nG = M.bearers.length, bi = M.binfo;
+  const ribStep = nG ? [['Glue the bearers under the boards', `Do this at home. Lay each board face down and glue ${listTxt([bi.A.n ? `${bi.A.n} bearers across each back board` : '', bi.B.n ? `${bi.B.n} across each side board` : ''].filter(Boolean))}, on edge: one flush with each end and the rest about ${cm(Math.max(bi.A.sp, bi.B.sp))} cm apart. Keep them ${cm(p.rt + 2)} cm in from the long edges, where the rails go. Turn the board over and screw down through it into every bearer about every 15 cm with ${SC.board} screws.`, '', 3]] : [];
+  let steps;
+  if (free) {
+    const nb = M.braces.filter(q => q.stage === 2).length;
+    const rD = M.rungs.find(q => q.where === 'door end'), rW = M.rungs.find(q => q.where === 'walkway end');
+    steps = [
+      [p.strip ? 'Make the posts and mark the heights' : 'Mark the heights on the posts', `${mkPosts}Lay all ${M.posts.length} posts side by side on the floor, ends flush, and square a pencil line across all of them at each rail top: shelf height minus the ${p.T} mm board. Mark the post footprints on the floor too.`, heights, 1],
+      M.endBrace
+        ? ['Build the two end ladders', `Lay the two posts of each open end flat on the floor, with the side that will face into the shelves on top. Screw two rungs across them with their top edge ${cm(p.rh)} cm under a rail mark, one at the bottom shelf and one at the top shelf, so those rails will sit on them: ${rD.len} mm rungs across ${id('door')} and ${id('swdoor')}, ${rW.len} mm rungs across ${id('wend')} and ${id('wrear')}. Lay the diagonal brace corner to corner between the posts, under the rungs, and screw down through each rung into it. Stand the ladders at the door end and the walkway end; they stand up by themselves.`, '', 1]
+        : ['Stand the posts', `Stand all ${M.posts.length} posts on their marks and clamp scrap battens across their tops to hold them upright until the rails go on.`, '', 1],
+      ...ribStep,
+      [`Fit the bottom rails${nb ? ' and the back braces' : ''}`, `${M.endBrace ? `Stand the other ${pl(M.posts.length - 4, 'post')} on their marks and clamp a scrap batten across their tops. ` : ''}Fit the bottom rails all round, ${join}.${nb ? ` Then stand the ${pl(nb, 'diagonal brace')} in the ${p.b} mm gap between the rear rails and the walls, and screw through the rails into them.` : ''}`, '', 2],
+      ['Lay the boards, then go up a level', `Lower the back and side boards onto their rails from above${M.endBrace ? ', each with its open end tipped up a little until it is past the top rung there' : ''}, and screw them down every 30 cm with ${SC.board} screws${nG ? '; their bearers drop in between the rails' : ''}. Then the next level's rails${M.endBrace ? ', brought in from the walkway side because the top rungs at the open ends are in the way from above' : ''}, screwing through the rear rails into the braces where they cross, then its boards. The boards have to go in before the rails above them, so work strictly bottom up.`, '', 3],
+      ['Finish and load', `Check that the posts are plumb and the rails level; slip a shim under any post the floor leaves short. Sand the front edges and corners; a coat of water-based varnish or hardwax oil keeps dust and stains out of OSB. Heavy things on the bottom shelf, and don't climb it.`, '', 99],
+    ];
+  } else {
+    steps = [
+      ['Mark the heights', `Find the floor's highest point with a level or line laser and measure every height from there. On the back wall and the side wall, mark the top edge of each cleat: shelf height minus the ${p.T} mm board. Mark the post footprints on the floor.`, heights, 1],
+      ...ribStep,
+      ['Stand the posts', `${mkPosts}Cut the ${pl(M.posts.length, 'post')} to ${M.top} mm, the height of the top shelf. Fix the ones against a wall with 3 plugs and 6 × 80 screws each, plumb. The others stand free on their marks for now: an angle bracket at each foot stops them walking, and the rails tie them in.`, '', 1],
+      ['Fit a level’s cleats and rails', `Cleats go into the walls with their top edge on the mark: pre-drill, then 8 mm plugs and 6 × 80 screws about every 40 cm. Rails sit behind the posts with their top level with the cleats: clamp, check with the level, then ${join}. Fix the loose end of the back rail to the side wall with a small angle bracket.`, '', 2],
+      ['Lay that level’s boards, then go up', `Back board first: tilt it in on edge between the posts, turn it flat and lower it onto its rail and cleat. Then the side board. Screw down about every 30 cm into cleats and rails with ${SC.board} screws.`, '', 3],
+      ['Finish and load', 'Sand the front edges and corners. A coat of clear water-based varnish or hardwax oil keeps dust and stains out of OSB and plywood. Heavy things go on the bottom shelf, daily things between waist and shoulder.', '', 99],
+    ];
+  }
+  $('#steps').innerHTML = steps.map(([h, t, extra, st]) => `<li><h3>${esc(h)}</h3><p>${esc(t)}</p>${extra}<button class="btn sm" data-stage="${st}">Show in 3D</button></li>`).join('');
+  const kg = c => { const g = M.groups.find(x => x.code === c); return g ? Math.round(g.len * g.wid / 1e6 * 100 / 5) * 5 : 0; };
+  const sagMax = Math.max(M.binfo.A.sag, M.binfo.B.sag), sagT = `${Math.max(1, Math.ceil(sagMax * 2) / 2)} mm`;
+  const loads = `<p>Sized for 100 kg per m² of boxes: about ${kg('A')} kg spread over a back shelf and ${kg('B')} kg over a side shelf, with the boards sagging less than ${sagT} over the years${nG ? ' thanks to the cross bearers' : ''}. Heavy things go low.</p>`;
+  const drill = p.strip ? '2.5, 3 and 4 mm wood bits, a countersink' : '3 and 5 mm wood bits, a countersink';
+  const strips = p.strip ? [['Working with strips', `<p>${p.rt} mm strips split easily: pre-drill every screw that lands within 5 cm of a strip's end. Glue the post halves on a flat floor and keep them clamped while you screw, so the posts come out straight.</p>`]] : [];
+  const aside = free
+    ? [['Tools', `<ul><li>Drill driver, ${drill}</li><li>1 m spirit level</li><li>Tape measure, square, pencil</li><li>Two to four clamps and a scrap batten</li><li>A saw, only if you trim anything yourself</li></ul>`],
+      ...strips,
+      ['No wall fixings', '<p>Nothing is drilled into the walls. The frame stands 5 mm off them so uneven plaster can’t push it out of line. The back braces sit in the gap between the rear rails and the walls, so put each one in before the rails above it go on.</p>'],
+      ['Before you cut', '<p>Measure wall to wall at the bottom and at the top shelf height. If the room is narrower than 125 cm anywhere, take the difference off the back rails and back boards.</p>'],
+      ['Loads', loads]]
+    : [['Tools', `<ul><li>Drill driver, and a hammer drill with an 8 mm masonry bit</li><li>${drill}</li><li>1 m spirit level or a line laser</li><li>Tape measure, square, pencil, two clamps</li><li>A saw, only for trimming boards to crooked walls</li></ul>`],
+      ...strips,
+      ['Walls', '<p>Plugs with 6 × 80 screws suit brick and concrete. Aerated concrete (BCA) needs BCA plugs. On plasterboard, screw the cleats into the metal studs or use cavity anchors rated for the load.</p>'],
+      ['Before you cut', '<p>Walls are rarely square. Measure wall to wall at the bottom and top level; the lengths here leave 2 mm per wall. If a level measures shorter, cut that board to the measurement minus 4 mm.</p>'],
+      ['Loads', loads]];
+  $('#aside').innerHTML = aside.map(([h, body]) => `<h3>${esc(h)}</h3>${body}`).join('');
+  $('#build-lead').textContent = free
+    ? `Work from the floor up. ${M.endBrace ? 'The end ladders go up first and stand on their own; then e' : 'E'}ach level gets its rails all round, then its boards, before the next level’s rails go on. That is what lets the long boards drop in from above.`
+    : 'Work from the floor up. Each level gets its cleats, then its rails, then its boards before the next level’s rails go on. That leaves room to swing the long boards in between the posts, and to drill into the wall without a shelf over your head.';
+}
+function renderStepper() {
+  const s = stageSel == null ? M.final : Math.min(stageSel, M.final);
+  const r = $('#st-r');
+  r.max = M.final;
+  r.value = s;
+  const info = stageInfo(M, s);
+  $('#st-n').textContent = `Step ${s} of ${M.final}`;
+  $('#st-title').textContent = info.title;
+  $('#st-text').textContent = info.text;
+  $('#st-prev').disabled = s <= 1;
+  $('#st-next').disabled = s >= M.final;
+}
+function goStage(s) {
+  stageSel = s >= M.final ? null : Math.max(1, s);
+  renderStepper();
+  if (V3) V3.setStage(stageSel == null ? M.final : stageSel, true);
+}
+function pressView(name) { curView = name; $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name))); }
+
+/* ---------- joint details: where the screws go ---------- */
+const nums = s => s.split('×').map(v => parseFloat(v));
+const JD = {
+  r: (x, y, w, h, c, st) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0, w))}" height="${n1(Math.max(0, h))}" class="${c}"${st ? ` style="${st}"` : ''}/>`,
+  l: (x1, y1, x2, y2, c) => `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}"/>`,
+  t: (x, y, s, c, a) => `<text x="${n1(x)}" y="${n1(y)}" class="${c || 'lbl'}"${a ? ` text-anchor="${a}"` : ''}>${esc(s)}</text>`,
+  sv: (x1, y1, x2, y2, col) => {
+    const L = Math.hypot(x2 - x1, y2 - y1) || 1, px = -(y2 - y1) / L * 5, py = (x2 - x1) / L * 5;
+    return `<g style="--sc:${col}"><line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="js"/><line x1="${n1(x1 + px)}" y1="${n1(y1 + py)}" x2="${n1(x1 - px)}" y2="${n1(y1 - py)}" class="jhd"/></g>`;
+  },
+  hf: (x, y, col, r) => { r = r || 5; return `<g style="--sc:${col}"><circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" class="jhf"/><path d="M${n1(x - r * 0.55)} ${n1(y)}h${n1(r * 1.1)}M${n1(x)} ${n1(y - r * 0.55)}v${n1(r * 1.1)}" class="jcr"/></g>`; },
+  hd: (x1, x2, y, s, below) => `${JD.l(x1, y, x2, y, 'dl')}${JD.l(x1, y - 4, x1, y + 4, 'tk')}${JD.l(x2, y - 4, x2, y + 4, 'tk')}${JD.t((x1 + x2) / 2, below ? y + 15 : y - 6, s, 'dt', 'middle')}`,
+  vd: (x, y1, y2, s, left) => `${JD.l(x, y1, x, y2, 'dl')}${JD.l(x - 4, y1, x + 4, y1, 'tk')}${JD.l(x - 4, y2, x + 4, y2, 'tk')}${JD.t(left ? x - 6 : x + 6, (y1 + y2) / 2 + 4, s, 'dt', left ? 'end' : 'start')}`,
+  brk: (x, y1, y2) => { const m = (y1 + y2) / 2; return `<path d="M${n1(x)} ${n1(y1 - 4)}L${n1(x)} ${n1(m - 6)}L${n1(x - 5)} ${n1(m - 2)}L${n1(x + 5)} ${n1(m + 2)}L${n1(x)} ${n1(m + 6)}L${n1(x)} ${n1(y2 + 4)}" class="jbk"/>`; },
+  svg: (w, h, body, label) => `<svg viewBox="0 0 ${Math.round(w)} ${Math.round(h)}" width="${Math.round(w)}" height="${Math.round(h)}" role="img" aria-label="${esc(label)}">${body}</svg>`,
+};
+function jPost(M) {
+  const p = M.p, SC = screwSet(p), col = screwColor(M, SC.light), [, len] = nums(SC.light), k = 2.6, t = p.rt, w = p.rh;
+  const x0 = 46, y0 = 30, Wd = 2 * t * k, H = w * k, ys = y0 + H / 2;
+  let o = JD.t(x0 + Wd / 2, 16, 'end view', 'lbm', 'middle');
+  o += JD.r(x0, y0, t * k, H, 'jw') + JD.r(x0 + t * k, y0, t * k, H, 'jw') + JD.l(x0 + t * k, y0, x0 + t * k, y0 + H, 'jgl');
+  o += JD.sv(x0 + Wd + 2, ys, x0 + Wd - len * k, ys, col);
+  o += JD.hd(x0, x0 + t * k, y0 + H + 14, cm(t), true) + JD.hd(x0 + t * k, x0 + Wd, y0 + H + 14, cm(t), true) + JD.vd(x0 - 12, y0, y0 + H, cm(w), true);
+  o += JD.t(x0 + t * k, y0 + H + 46, 'glue line', 'lbm', 'middle');
+  const ex = x0 + Wd + 96, ew = 30, eh = 250, ez = eh / 1000, top = y0 - 6;
+  o += JD.t(ex + ew / 2, 16, 'side, squeezed', 'lbm', 'middle');
+  o += JD.r(ex, top, ew, eh, 'jw') + JD.l(ex + ew / 2, top, ex + ew / 2, top + eh, 'jgl') + JD.l(ex - 6, top + eh, ex + ew + 6, top + eh, 'fl');
+  [100, 350, 600, 850].forEach((z, j) => { o += JD.hf(ex + ew / 2 + (j % 2 ? 6 : -6), top + eh - z * ez, col, 4.2); });
+  o += JD.vd(ex + ew + 12, top + eh - 350 * ez, top + eh - 100 * ez, '25', false) + JD.vd(ex + ew + 12, top + eh - 100 * ez, top + eh, '10', false);
+  o += JD.t(ex + ew / 2, top + eh + 18, 'floor end', 'lbm', 'middle');
+  return JD.svg(ex + ew + 60, top + eh + 26, o, 'A post made of two glued strips with screws every 25 cm');
+}
+function jRail(M) {
+  const p = M.p, SC = screwSet(p), col = screwColor(M, SC.frame), [, len] = nums(SC.frame), k = 2.0, b = p.b, rt = p.rt, rh = p.rh, ext = 40;
+  const P = b * k, R = rt * k, W = P + 2 * ext * k, x0 = 46, px = x0 + ext * k, py = 40, ry = py + P;
+  let o = JD.t(x0, 18, 'from above', 'lbm');
+  o += JD.r(x0, ry, W, R, 'jw') + JD.r(px, py, P, P, 'jp');
+  if (p.strip) o += JD.l(px + P / 2, py, px + P / 2, py + P, 'jgl');
+  [-0.2, 0.2].forEach(f => { const x = px + P / 2 + f * b * k; o += JD.sv(x, ry + R + 2, x, ry + R - len * k, col); });
+  o += JD.t(px - 8, py + 16, 'post', 'lbl', 'end') + JD.t(x0, ry + R + 18, 'rail', 'lbl');
+  o += JD.vd(x0 + W + 10, ry, ry + R, cm(rt), false) + JD.hd(px, px + P, py - 8, cm(b), false);
+  const ey = ry + R + 60, top = ey + 20 * k, ER = rh * k, cx = px + P / 2;
+  o += JD.t(x0, ey - 12, 'from the shelf side', 'lbm');
+  o += JD.r(px, ey, P, ER + 40 * k, 'hid') + JD.r(x0, top, W, ER, 'jw');
+  o += JD.hf(cx - 0.2 * b * k, top + ER - 0.28 * rh * k, col) + JD.hf(cx + 0.2 * b * k, top + ER - 0.72 * rh * k, col);
+  o += JD.vd(x0 - 10, top + ER - 0.28 * rh * k, top + ER, cm(0.28 * rh), true) + JD.vd(x0 + W + 10, top + ER - 0.72 * rh * k, top + ER, cm(0.72 * rh), false);
+  o += JD.t(cx, ey + ER + 40 * k + 16, 'post behind', 'lbm', 'middle');
+  return JD.svg(x0 + W + 52, ey + ER + 40 * k + 26, o, 'A rail screwed to a post with two staggered screws');
+}
+function jBoard(M) {
+  const p = M.p, SC = screwSet(p), col = screwColor(M, SC.board), A = M.parts.filter(q => q.code === 'A').sort((a, c) => c.L - a.L)[0];
+  const k = 0.23, x0 = 22, y0 = 30, Wd = A.len * k, Hd = A.wid * k, rt = p.rt;
+  const U = x => x0 + (x - A.x0) * k, Vv = y => y0 + (A.y1 - y) * k;
+  let o = JD.t(x0, 16, `back board ${A.tag} from above, back edge at the top`, 'lbm');
+  o += JD.r(x0, y0, Wd, Hd, 'jb') + JD.r(x0, y0, Wd, rt * k, 'hid') + JD.r(x0, y0 + Hd - rt * k, Wd, rt * k, 'hid');
+  M.bearers.filter(g => g.L === A.L && g.board === 'A').forEach(g => { o += JD.r(U(g.x0), Vv(g.y1), (g.x1 - g.x0) * k, (g.y1 - g.y0) * k, 'hid'); });
+  const sc = M.screws.filter(s => (s.kind === 'board' || s.kind === 'rib') && s.L === A.L && s.x >= A.x0 && s.x <= A.x1 && s.y >= A.y0 && s.y <= A.y1);
+  sc.forEach(s => { o += `<circle cx="${n1(U(s.x))}" cy="${n1(Vv(s.y))}" r="3" class="jhf" style="--sc:${screwColor(M, s.spec)}"/>`; });
+  const fr = sc.filter(s => s.kind === 'board' && Math.abs(s.y - (A.y0 + rt / 2)) < 1).map(s => s.x).sort((a, c) => a - c);
+  if (fr.length > 1) o += JD.hd(U(A.x0), U(fr[0]), y0 + Hd + 14, cm(fr[0] - A.x0), true) + JD.hd(U(fr[0]), U(fr[1]), y0 + Hd + 14, cm(fr[1] - fr[0]), true);
+  const sx = x0 + 30, sy = y0 + Hd + 58, kk = 1.8, T = p.T * kk, Rw = rt * kk, Rh = p.rh * kk;
+  o += JD.t(sx, sy - 8, 'front edge, end view', 'lbm');
+  o += JD.r(sx, sy + T, Rw, Rh, 'jw') + JD.r(sx, sy, 110, T, 'jb') + JD.brk(sx + 110, sy, sy + T);
+  o += JD.sv(sx + Rw / 2, sy - 2, sx + Rw / 2, sy - 2 + nums(SC.board)[1] * kk, col);
+  o += JD.hd(sx, sx + Rw / 2, sy + T + Rh + 14, cm(rt / 2), true) + JD.t(sx + Rw + 10, sy + T + Rh / 2 + 4, 'rail', 'lbl');
+  return JD.svg(Math.max(x0 + Wd + 22, sx + 170), sy + T + Rh + 34, o, 'Where the screws go into a board');
+}
+function jRib(M) {
+  const p = M.p, SC = screwSet(p), col = screwColor(M, SC.board), g = M.bearers.find(q => q.board === 'A') || M.bearers[0];
+  const A = g.board === 'A', wid = A ? p.Bd : p.Sd, k = 0.5, rt = p.rt, rh = p.rh, T = p.T, x0 = 24, y0 = 40;
+  const X = v => x0 + v * k, Z = z => y0 + z * k;
+  let o = JD.t(x0, 16, `along a bearer, ${A ? 'back' : 'side'} board`, 'lbm');
+  o += JD.r(X(0), Z(0), wid * k, T * k, 'jb');
+  o += JD.r(X(0), Z(T), rt * k, rh * k, 'jw') + JD.r(X(wid - rt), Z(T), rt * k, rh * k, 'jw');
+  const g0 = rt + 2, g1 = wid - rt - 2;
+  o += JD.r(X(g0) + 1.5, Z(T), (g1 - g0) * k - 3, rh * k, 'jw') + JD.l(X(g0) + 1.5, Z(T), X(g1) - 1.5, Z(T), 'jgl');
+  const ss = M.screws.filter(s => s.kind === 'rib' && s.L === g.L && s.x >= g.x0 - 1 && s.x <= g.x1 + 1 && s.y >= g.y0 - 1 && s.y <= g.y1 + 1);
+  const us = ss.map(s => (A ? s.y - g.y0 : s.x - g.x0) + g0).sort((a, c) => a - c);
+  us.forEach(u => { o += JD.sv(X(u), Z(0) - 2, X(u), Z(0) - 2 + nums(SC.board)[1] * k, col); });
+  o += JD.t(X(rt / 2), Z(T + rh) + 16, 'rail', 'lbl', 'middle') + JD.t(X(wid - rt / 2), Z(T + rh) + 16, 'rail', 'lbl', 'middle') + JD.t(X(wid / 2), Z(T + rh) + 16, 'bearer, on edge', 'lbl', 'middle');
+  if (us.length > 1) o += JD.hd(X(us[0]), X(us[1]), Z(0) - 14, cm(us[1] - us[0]), false);
+  o += JD.hd(X(g0), X(g1), Z(T + rh) + 32, cm(g1 - g0), true) + JD.t(X(g1) + 6, Z(T + rh) - 4, '2 mm gap', 'lbm');
+  return JD.svg(X(wid) + 70, Z(T + rh) + 56, o, 'A bearer glued and screwed under a board');
+}
+function jCross(M) {
+  const p = M.p, SC = screwSet(p), col = screwColor(M, SC.light), [, len] = nums(SC.light), k = 2.4, rt = p.rt, rh = p.rh, bt = p.bt, b = p.b;
+  const x0 = 40, y0 = 64, Z = rh * k, wx = x0 + (rt + b + WG) * k;
+  let o = JD.t(x0, 14, 'cut through, wall on the right', 'lbm');
+  o += JD.r(x0, y0, rt * k, Z, 'jw') + JD.r(x0 + rt * k, y0 - 10, bt * k, Z + 20, 'jx') + JD.r(wx, y0 - 22, 28, Z + 44, 'wl');
+  o += JD.sv(x0 - 2, y0 + Z / 2, x0 - 2 + len * k, y0 + Z / 2, col);
+  o += JD.hd(x0 + rt * k, wx, y0 - 30, `${cm(b + WG)} to the wall`, false);
+  o += JD.t(x0 + rt * k / 2, y0 + Z + 26, 'rail', 'lbl', 'middle') + JD.t(x0 + (rt + bt / 2) * k + 8, y0 + Z + 42, 'brace', 'lbl', 'middle') + JD.t(wx + 14, y0 + Z + 42, 'wall', 'lbm', 'middle');
+  const br = M.braces.find(q => q.stage === 2), ang = br ? Math.atan2(Math.abs(br.v1 - br.v0), Math.abs(br.u1 - br.u0)) : 1.2;
+  const ek = 0.75, eL = 360 * ek, ER = rh * ek * 1.5, ey = y0 + Z + 92, cym = ey + 70, cxm = x0 + eL / 2, hw = (p.bw * ek * 1.5) / 2 / Math.max(0.3, Math.sin(ang)), d = 62 / Math.tan(ang);
+  o += JD.t(x0, ey - 6, 'seen from the shelf', 'lbm');
+  o += `<path d="M${n1(cxm - d - hw)} ${n1(cym + 62)}L${n1(cxm + d - hw)} ${n1(cym - 62)}L${n1(cxm + d + hw)} ${n1(cym - 62)}L${n1(cxm - d + hw)} ${n1(cym + 62)}Z" class="jxd"/>`;
+  o += JD.r(x0, cym - ER / 2, eL, ER, 'jw');
+  [-0.22, 0.22].forEach(f => { const zz = f * ER; o += JD.hf(cxm - zz / Math.tan(ang), cym + zz, col, 4.6); });
+  o += JD.t(x0 + eL, cym + 80, 'brace behind', 'lbm', 'end') + JD.t(x0, cym - ER / 2 - 6, 'rail', 'lbl');
+  return JD.svg(Math.max(wx + 60, x0 + eL + 20), cym + 90, o, 'A rail screwed into the diagonal brace behind it');
+}
+function jLadder(M) {
+  const p = M.p, SC = screwSet(p), rr = M.rungs.filter(q => q.where === 'walkway end').sort((a, c) => a.z0 - c.z0), br = M.braces.find(q => q.stage === 1 && q.plane === 'y');
+  if (!rr.length || !br) return '';
+  const wend = M.posts.find(q => q.role === 'wend'), wrear = M.posts.find(q => q.role === 'wrear');
+  const y0 = wend.y0, y1 = wrear.y1, k = 0.1, x0 = 20, top = 40, H = M.top * k;
+  const U = y => x0 + (y - y0) * k, Z = z => top + H - z * k;
+  let o = JD.t(x0, 14, 'walkway end,', 'lbm') + JD.t(x0, 28, 'from inside', 'lbm');
+  o += JD.r(U(wend.y0), Z(M.top), (wend.y1 - wend.y0) * k, H, 'jp') + JD.r(U(wrear.y0), Z(M.top), (wrear.y1 - wrear.y0) * k, H, 'jp');
+  o += `<line x1="${n1(U(br.u0))}" y1="${n1(Z(br.v0))}" x2="${n1(U(br.u1))}" y2="${n1(Z(br.v1))}" class="jxl"/>`;
+  rr.forEach(r => { o += JD.r(U(r.y0), Z(r.z1), (r.y1 - r.y0) * k, (r.z1 - r.z0) * k, 'jw'); });
+  M.screws.filter(s => s.L && rr.some(r => r.L === s.L) && s.x >= rr[0].x0 - 1 && s.x <= rr[0].x1 + 1 && s.dx === 1).forEach(s => { o += `<circle cx="${n1(U(s.y))}" cy="${n1(Z(s.z))}" r="2.2" class="jhf" style="--sc:${screwColor(M, s.spec)}"/>`; });
+  const r0 = rr[0], zk = 0.85, ix = U(y1) + 44, iy = top, zLo = r0.z0 - 40, zHi = r0.z1 + 170;
+  const uB = br.v0 < br.v1 ? br.u0 : br.u1, rear = Math.abs(uB - wrear.y0) < Math.abs(uB - wend.y1), pp = rear ? wrear : wend;
+  const yLo = rear ? wrear.y1 + 10 - 300 : wend.y0 - 10, yHi = yLo + 300;
+  const IU = y => ix + (y - yLo) * zk, IZ = z => iy + (zHi - z) * zk;
+  o += JD.r(U(yLo), Z(zHi), (yHi - yLo) * k, (zHi - zLo) * k, 'zoom') + JD.t(ix, 28, 'zoomed in', 'lbm');
+  o += `<clipPath id="lzc"><rect x="${n1(ix)}" y="${n1(iy)}" width="${n1((yHi - yLo) * zk)}" height="${n1((zHi - zLo) * zk)}"/></clipPath><g clip-path="url(#lzc)">`;
+  o += JD.r(IU(pp.y0), IZ(zHi + 50), (pp.y1 - pp.y0) * zk, (zHi - zLo + 100) * zk, 'jp');
+  const t0 = (zLo - br.v0) / (br.v1 - br.v0), t1 = (zHi - br.v0) / (br.v1 - br.v0), ua = br.u0 + (br.u1 - br.u0) * t0, ub = br.u0 + (br.u1 - br.u0) * t1, hw = p.bw / 2 * zk / Math.max(0.25, Math.sin(Math.atan2(Math.abs(br.v1 - br.v0), Math.abs(br.u1 - br.u0))));
+  o += `<path d="M${n1(IU(ua) - hw)} ${n1(IZ(zLo))}L${n1(IU(ub) - hw)} ${n1(IZ(zHi))}L${n1(IU(ub) + hw)} ${n1(IZ(zHi))}L${n1(IU(ua) + hw)} ${n1(IZ(zLo))}Z" class="jxd"/>`;
+  o += JD.r(IU(r0.y0), IZ(r0.z1), (r0.y1 - r0.y0) * zk, (r0.z1 - r0.z0) * zk, 'jw') + '</g>';
+  o += JD.r(ix, iy, (yHi - yLo) * zk, (zHi - zLo) * zk, 'zoomf');
+  M.screws.filter(s => s.L === r0.L && s.dx === 1 && s.x <= r0.x1 + 1 && s.y >= yLo && s.y <= yHi && s.z >= zLo && s.z <= zHi).forEach(s => { o += JD.hf(IU(s.y), IZ(s.z), screwColor(M, s.spec), 4.5); });
+  o += JD.t(IU((pp.y0 + pp.y1) / 2), IZ(zHi) + 14, 'post', 'lbl', 'middle') + JD.t(ix + (rear ? 8 : 70), IZ(r0.z0) + 16, 'bottom rung', 'lbl') + (rear ? JD.t(IU(ub) - hw - 5, IZ(zHi) + 34, 'diagonal', 'lbm', 'end') + JD.t(IU(ub) - hw - 7, IZ(zHi) + 47, 'behind', 'lbm', 'end') : JD.t(IU(ub) + hw + 5, IZ(zHi) + 34, 'diagonal', 'lbm') + JD.t(IU(ub) + hw + 7, IZ(zHi) + 47, 'behind', 'lbm'));
+  return JD.svg(ix + (yHi - yLo) * zk + 16, Math.max(top + H + 14, iy + (zHi - zLo) * zk + 14), o, 'End ladder with its screws');
+}
+function jPlug(M) {
+  const k = 1.6, p = M.p, rt = p.rt, rh = p.rh, x0 = 24, y0 = 36, T = p.T * k, Z = rh * k, wx = x0 + 120 + rt * k, wy = y0 + T + Z / 2;
+  let o = JD.t(x0, 16, 'cut through, wall on the right', 'lbm');
+  o += JD.r(wx, y0 - 26, 150, T + Z + 52, 'wl') + JD.r(wx - rt * k, y0 + T, rt * k, Z, 'jw') + JD.r(x0, y0, wx - x0, T, 'jb') + JD.brk(x0, y0, y0 + T);
+  o += JD.r(wx, wy - 4 * k, 50 * k, 8 * k, 'plg');
+  o += JD.sv(wx - rt * k - 2, wy, wx - rt * k + 80 * k, wy, screwColor(M, '6 × 80'));
+  o += JD.t(wx - rt * k / 2, y0 + T + Z + 18, 'cleat', 'lbl', 'middle') + JD.t(wx + 75, y0 + T + Z + 18, 'wall, 8 mm plug', 'lbm', 'middle');
+  return JD.svg(wx + 165, y0 + T + Z + 30, o, 'A cleat fixed into the wall with a plug');
+}
+let JFOCUS = {};
+function renderJoints(M) {
+  const p = M.p, SC = screwSet(p), free = p.mode !== 'wall', cnt = k => M.screws.filter(s => s.kind === k).length, rh = p.rh;
+  const corner = M.posts.find(q => q.role === 'corner') || M.posts[0];
+  const L2 = Math.min(2, M.n), E2 = M.parts.find(q => q.code === 'E' && q.L === L2), C2 = M.parts.find(q => q.code === (free ? 'C' : 'C') && q.L === L2);
+  const cards = [];
+  if (p.strip) cards.push({ id: 'half', title: 'Each post is two strips', text: `Glue two ${p.rt} × ${p.rh} strips face to face, then drive ${SC.light} screws every 25 cm from 10 cm off each end, alternating 1 cm either side of the middle: ${pl(cnt('half') / M.posts.length, 'screw')} a post.`, svg: jPost(M), focus: { pt: [(corner.x0 + corner.x1) / 2, (corner.y0 + corner.y1) / 2, 520], off: [380, -330, 170] } });
+  cards.push({ id: 'frame', title: 'Rails into posts', text: `Two ${SC.frame} screws at every post a rail or rung touches, driven through the rail into the post: one ${cm(0.28 * rh)} cm and one ${cm(0.72 * rh)} cm up from the rail's bottom edge, 1 cm either side of the post's middle${p.strip ? ' so they miss the glue line' : ''}. ${cnt('frame')} in all.`, svg: jRail(M), focus: E2 ? { pt: [(corner.x0 + corner.x1) / 2, E2.y1, (E2.z0 + E2.z1) / 2], off: [160, 430, 130] } : null });
+  if (M.endBrace) { const r = M.rungs.find(q => q.where === 'walkway end' && q.L === 1), wend = M.posts.find(q => q.role === 'wend'); cards.push({ id: 'ladder', title: 'End ladders', text: `Each rung gets two ${SC.frame} screws into each post and two ${SC.light} screws into the diagonal behind it, all driven from the rung's inside face while the ladder lies flat.`, svg: jLadder(M), focus: r && wend ? { pt: [r.x0, wend.y1 + 80, (r.z0 + r.z1) / 2], off: [-460, -260, 230] } : null }); }
+  const rb = M.braces.find(q => q.stage === 2);
+  if (free && rb && C2) { const zc = (C2.z0 + C2.z1) / 2, t = (zc - rb.v0) / (rb.v1 - rb.v0), u = rb.u0 + (rb.u1 - rb.u0) * t; cards.push({ id: 'cross', title: 'Braces behind the rails', text: `Where a diagonal brace crosses a rear rail, two ${SC.light} screws go through the rail into the brace, on the brace's centre line, about 1 cm above and below the rail's middle. ${M.screws.filter(s => s.kind === 'cross' && s.what.startsWith('rail')).length} behind the rails.`, svg: jCross(M), focus: rb.plane === 'x' ? { pt: [u, C2.y0, zc], off: [0, -460, 120] } : null }); }
+  if (M.bearers.length) { const g = M.bearers.find(q => q.board === 'A' && q.L === L2) || M.bearers[0], per = M.screws.filter(s => s.kind === 'rib' && s.L === g.L && s.x >= g.x0 - 1 && s.x <= g.x1 + 1 && s.y >= g.y0 - 1 && s.y <= g.y1 + 1).length; cards.push({ id: 'rib', title: 'Bearers under the boards', text: `At home: glue each bearer on edge under its board, one flush with each end and the rest evenly between, then screw down through the board into it with ${SC.board} screws, about every 15 cm (${per} a bearer). They stop 2 mm short of the rails, so the board still sits on the rails.`, svg: jRib(M), focus: { pt: [(g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2, g.z1], off: [120, -520, 330] } }); }
+  const At = M.parts.filter(q => q.code === 'A').sort((a, c) => c.L - a.L)[0];
+  cards.push({ id: 'board', title: 'Boards onto the rails', text: `${SC.board} screws down through the board into the middle of each rail${free ? '' : ' or cleat'} under its long edges, 5 cm from the ends and about every 30 cm between. Pre-drill and countersink so the heads sit flush.`, svg: jBoard(M), focus: { pt: [(At.x0 + At.x1) / 2, At.y0 + 150, At.z1], off: [0, -760, 640] } });
+  if (!free) cards.push({ id: 'plug', title: 'Cleats into the wall', text: 'Drill 8 mm through the cleat into the wall, push in a plug and drive a 6 × 80 screw through the middle of the cleat, 5 cm from each end and about every 40 cm.', svg: jPlug(M), focus: C2 ? { pt: [(C2.x0 + C2.x1) / 2, C2.y0, (C2.z0 + C2.z1) / 2], off: [0, -520, 150] } : null });
+  $('#joints').innerHTML = cards.map(c => `<article class="jc"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><div class="jsv">${c.svg}</div>${c.focus && V3 ? `<button class="btn sm" data-joint="${c.id}">Show in 3D</button>` : ''}</article>`).join('');
+  JFOCUS = Object.fromEntries(cards.map(c => [c.id, c.focus]));
+  const specs = screwSpecs(M);
+  $('#sc-key').innerHTML = specs.map(sp => { const n = M.screws.filter(s => s.spec === sp).length; return `<span><i style="background:${screwColor(M, sp)}"></i>${esc(sp === '6 × 80' ? 'plug + 6 × 80' : sp)} mm · ${n}</span>`; }).join('');
+}
+
+/* ---------- getting it there: what fits in the car ---------- */
+function sanCar(p, num) {
+  const c0 = p.car && typeof p.car === 'object' ? p.car : {};
+  const pre = CARS[c0.preset] ? c0.preset : c0.preset === 'custom' ? 'custom' : 'scross', base = CARS[pre] || CARS.scross;
+  const cn = (k, lo, hi) => clamp(Math.round(num(c0[k], base[k])), lo, hi);
+  p.car = { preset: pre, fl: cn('fl', 600, 4000), fw: cn('fw', 500, 2200), ow: cn('ow', 400, 2200), oh: cn('oh', 300, 1800), pl: 0, pw: cn('pw', 0, 800), roof: c0.roof === undefined ? base.roof : !!c0.roof, rl: cn('rl', 0, 6000), rw: cn('rw', 0, 2500), rkg: cn('rkg', 0, 400) };
+  p.car.pl = clamp(Math.round(num(c0.pl, base.pl)), p.car.fl, 6000);
+  const r = p.pre && typeof p.pre === 'object' ? p.pre : {};
+  p.pre = { cut: r.cut !== false, posts: r.posts !== false, ladders: r.ladders !== false, ribs: r.ribs !== false };
+}
+function fitsRect(p, q, a, b) {
+  if (p < q) [p, q] = [q, p];
+  if (a < b) [a, b] = [b, a];
+  if (p <= a && q <= b) return true;
+  if (q > b || p <= a || p === q) return false;
+  return ((a + b) / (p + q)) ** 2 + ((a - b) / (p - q)) ** 2 >= 2;
+}
+function fitOf(it, c) {
+  const A = c.fl - CM, B = c.fw - CM, H = c.oh - CM, OW = c.ow - CM, [l, w, h] = it.dims;
+  const door = (x, y) => (x <= OW && y <= H) || (y <= OW && x <= H);
+  const opts = [];
+  if (h <= H && door(w, h) && fitsRect(l, w, A, B)) opts.push(l <= A && w <= B ? 'flat' : 'flatD');
+  if (it.type !== 'board' && w <= H && door(h, w) && fitsRect(l, h, A, B)) opts.push(l <= A ? 'edge' : 'edgeD');
+  if (l > A && l <= c.pl - CM && w <= c.pw && h <= SEATH && door(w, h)) opts.push('seats');
+  const roof = c.roof && ((l <= c.rl && w <= c.rw) || (w <= c.rl && l <= c.rw));
+  const zone = it.type !== 'stick' && opts.includes('flat') ? 'floor' : it.type === 'stick' && l <= A && opts.length ? 'floor' : opts.includes('edge') ? 'edge' : opts.includes('seats') ? 'seats' : roof ? 'roof' : opts.length ? 'diag' : 'none';
+  return { opts, roof, zone };
+}
+function cargo(M, pre) {
+  const p = M.p, out = [], dW = DENS.pine / 1e9, dB = DENS[p.board] / 1e9;
+  const sw = p.strip ? p.rh : p.b, sh = p.strip ? p.rt : p.b, stick = len => len * p.rt * p.rh * dW;
+  const add = o => { o.dims = o.dims.slice().sort((a, c) => c - a); out.push(o); return o; };
+  if (!pre.cut) {
+    const cnt = {};
+    M.bars.bars.forEach(b => { cnt[b.L] = (cnt[b.L] || 0) + 1; });
+    Object.keys(cnt).map(Number).sort((a, c) => c - a).forEach(L => add({ key: 'stk' + L, name: `${p.strip ? 'Strips' : 'Battens'}, uncut, ${L / 1000} m`, n: cnt[L], dims: [L, sw, sh], kg: stick(L), type: 'stick' }));
+  } else {
+    const lad = M.endBrace && pre.ladders, inLad = new Set(lad ? ['door', 'swdoor', 'wend', 'wrear'] : []);
+    const loose = M.posts.filter(q => !inLad.has(q.role)).length;
+    if (p.strip && pre.posts) add({ key: 'post', name: 'Glued posts', n: loose, dims: [M.top, p.b, 2 * p.rt], kg: 2 * stick(M.top), type: 'stick', pre: 'posts' });
+    else add({ key: 'post', name: p.strip ? 'Post strips' : 'Posts', n: loose * (p.strip ? 2 : 1), dims: [M.top, sw, sh], kg: stick(M.top), type: 'stick' });
+    if (lad) ['door end', 'walkway end'].forEach(w => {
+      const r = M.rungs.find(q => q.where === w), br = M.braces.find(q => q.stage === 1 && (q.plane === 'x') === (w === 'door end'));
+      if (!r || !br) return;
+      add({ key: w === 'door end' ? 'ladD' : 'ladW', name: w === 'door end' ? 'Door-end ladder' : 'Walkway-end ladder', n: 1, dims: [M.top, r.len, p.b + p.rt], kg: 2 * (p.strip ? 2 : 1) * stick(M.top) + 2 * stick(r.len) + stick(br.len), type: 'frame', pre: 'ladders' });
+    });
+    M.groups.filter(g => ['rail', 'cleat', 'brace', 'rung', 'bearer'].includes(g.kind)).forEach(g => {
+      if (lad && (g.kind === 'rung' || (g.kind === 'brace' && g.items[0].stage === 1))) return;
+      if (g.kind === 'bearer' && pre.ribs) return;
+      add({ key: g.tag, tag: g.tag, name: `${g.name}${g.qty > 1 ? 's' : ''} ${g.tag}`, n: g.qty, dims: [g.len, sw, sh], kg: stick(g.len), type: 'stick' });
+    });
+  }
+  M.groups.filter(g => g.kind === 'board').forEach(g => {
+    const L = g.items[0].L, ribs = pre.ribs ? M.bearers.filter(q => q.board === g.code && q.L === L) : [];
+    add({ key: g.tag, tag: g.tag, name: `${g.code === 'A' ? 'Back' : 'Side'} boards ${g.tag}${ribs.length ? ', bearers glued on' : ''}`, n: g.qty, dims: [g.len, g.wid, p.T + (ribs.length ? p.rh : 0)], kg: g.len * g.wid * p.T * dB + ribs.reduce((s, q) => s + stick(q.len), 0), type: 'board', pre: ribs.length ? 'ribs' : '' });
+  });
+  return out;
+}
+/* Everything that can go, trip by trip: boards flat on the floor, battens on top,
+   long sticks between the front seats, what fits nowhere else on the roof. */
+function planTrips(items, c) {
+  const A = c.fl - CM, B = c.fw - CM, H = c.oh - CM;
+  items.forEach(it => { it.fit = fitOf(it, c); });
+  let left = [];
+  items.forEach(it => { if (it.fit.zone !== 'none') for (let i = 0; i < it.n; i++) left.push(it); });
+  const trips = [];
+  const area = (s, w, h, tag, extra) => place(s, Object.assign({ w, h, tag }, extra), 10, 0);
+  while (left.length && trips.length < 8) {
+    const T = { layers: [], seats: [], roof: [], roofKg: 0, diag: null, kg: 0, roofPiles: [] };
+    const floorS = () => ({ free: [{ x: 0, y: 0, w: A + 10, h: B + 10 }], items: [] });
+    const rest = [];
+    const roofS = { free: [{ x: 0, y: 0, w: c.rl + 10, h: c.rw + 10 }], items: [] };
+    const toRoof = it => {
+      if (!it.fit.roof || T.roofKg + it.kg > c.rkg) return false;
+      const [l, w, h] = it.dims;
+      let pile = T.roofPiles.find(q => q.h + h <= ROOFH && ((l <= q.at.w + 1 && w <= q.at.h + 1) || (w <= q.at.w + 1 && l <= q.at.h + 1)));
+      if (!pile) {
+        if (!area(roofS, l, w, it.key)) return false;
+        pile = { list: [], h: 0, at: roofS.items[roofS.items.length - 1] };
+        T.roofPiles.push(pile);
+      }
+      pile.list.push(it); pile.h += h; T.roofKg += it.kg;
+      const e = T.roof.find(q => q.it === it);
+      if (e) e.n++; else T.roof.push({ it, n: 1 });
+      return true;
+    };
+    // diagonal-only things travel alone on the floor
+    const di = left.findIndex(it => it.fit.zone === 'diag');
+    const byKey = new Map();
+    left.forEach(it => byKey.set(it, (byKey.get(it) || 0) + 1));
+    let hUsed = 0;
+    if (di >= 0) { T.diag = left[di]; hUsed = H; }
+    // layer 1: boards and frames flat or on edge
+    const flat = [...byKey.keys()].filter(it => it.fit.zone === 'floor' && it.type !== 'stick' || it.fit.zone === 'edge').sort((a, c) => c.dims[0] * c.dims[1] - a.dims[0] * a.dims[1]);
+    const L1 = { s: floorS(), piles: [], h: 0 }, maxH = Math.min(H * 0.5, 360);
+    const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const carve = (f, r) => {
+      if (!hit(f, r)) return [f];
+      const out = [], x0 = Math.max(f.x, r.x), x1 = Math.min(f.x + f.w, r.x + r.w);
+      if (r.x > f.x) out.push({ x: f.x, y: f.y, w: r.x - f.x, h: f.h });
+      if (r.x + r.w < f.x + f.w) out.push({ x: r.x + r.w, y: f.y, w: f.x + f.w - r.x - r.w, h: f.h });
+      if (r.y > f.y) out.push({ x: x0, y: f.y, w: x1 - x0, h: r.y - f.y });
+      if (r.y + r.h < f.y + f.h) out.push({ x: x0, y: r.y + r.h, w: x1 - x0, h: f.y + f.h - r.y - r.h });
+      return out.filter(q => q.w > 10 && q.h > 10);
+    };
+    // a board with no floor space of its own goes on top of another stack of boards, overhanging it if the floor allows
+    const stackOn = (it, k, ht) => {
+      const [l, w] = it.dims;
+      for (const q of L1.piles) {
+        if (q.under || q.edge || q.it.type !== 'board') continue;
+        const at = q.at, hh = L1.piles.filter(e => e.at === at).reduce((t, e) => t + e.h, 0);
+        if (hh + k * ht > maxH) continue;
+        for (const [a, b] of [[l, w], [w, l]]) {
+          const r = { x: at.x, y: at.y, w: Math.max(at.w, a), h: Math.max(at.h, b) };
+          if (r.x + r.w > A + 10 || r.y + r.h > B + 10 || L1.piles.some(e => e.at !== at && hit(e.at, r))) continue;
+          L1.s.free = L1.s.free.flatMap(f => carve(f, r));
+          at.w = r.w; at.h = r.h;
+          L1.piles.push({ it, n: k, h: k * ht, at, under: q, edge: false });
+          L1.h = Math.max(L1.h, hh + k * ht);
+          return true;
+        }
+      }
+      return false;
+    };
+    flat.forEach(it => {
+      let cnt = byKey.get(it);
+      const edge = it.fit.zone === 'edge', ht = edge ? it.dims[1] : it.dims[2], per = edge ? 1 : Math.max(1, Math.floor(maxH / ht));
+      while (cnt > 0 && !T.diag) {
+        const k = Math.min(per, cnt), fw = edge ? it.dims[2] : it.dims[1];
+        if (area(L1.s, it.dims[0], fw, it.key)) {
+          L1.piles.push({ it, n: k, h: k * ht, at: L1.s.items[L1.s.items.length - 1], edge });
+          L1.h = Math.max(L1.h, k * ht);
+        } else if (edge || it.type !== 'board' || !stackOn(it, k, ht)) break;
+        cnt -= k;
+      }
+      byKey.set(it, cnt);
+    });
+    if (L1.piles.length) { T.layers.push(L1); hUsed = L1.h; }
+    // layers 2+: battens in bundles of up to 8, on top
+    const sticks = [...byKey.keys()].filter(it => it.fit.zone === 'floor' && it.type === 'stick').sort((a, c) => c.dims[0] - a.dims[0]);
+    for (let layer = 0; layer < 4 && sticks.some(it => byKey.get(it) > 0) && !T.diag; layer++) {
+      const Lk = { s: floorS(), piles: [], h: 0, top: true };
+      sticks.forEach(it => {
+        let cnt = byKey.get(it);
+        while (cnt > 0) {
+          const k = Math.min(8, cnt), across = Math.min(4, k), rows = Math.ceil(k / 4), ht = rows * it.dims[2];
+          if (hUsed + ht > H || !area(Lk.s, it.dims[0], across * it.dims[1] + 4, it.key)) break;
+          Lk.piles.push({ it, n: k, h: ht, at: Lk.s.items[Lk.s.items.length - 1] });
+          Lk.h = Math.max(Lk.h, ht); cnt -= k;
+        }
+        byKey.set(it, cnt);
+      });
+      if (!Lk.piles.length) break;
+      T.layers.push(Lk); hUsed += Lk.h;
+    }
+    // between the front seats: one bundle along the middle
+    let secA = 0;
+    [...byKey.keys()].filter(it => it.fit.zone === 'seats').forEach(it => {
+      let cnt = byKey.get(it);
+      while (cnt > 0 && secA + it.dims[1] * it.dims[2] <= c.pw * SEATH * 0.7) { secA += it.dims[1] * it.dims[2]; cnt--; const s = T.seats.find(q => q.it === it); if (s) s.n++; else T.seats.push({ it, n: 1 }); }
+      byKey.set(it, cnt);
+    });
+    // the roof: roof-only things first, then anything left that may ride up there
+    [...byKey.keys()].sort((a, c) => (a.fit.zone === 'roof' ? 0 : 1) - (c.fit.zone === 'roof' ? 0 : 1) || c.dims[0] * c.dims[1] - a.dims[0] * a.dims[1]).forEach(it => {
+      let cnt = byKey.get(it);
+      if (it === T.diag) cnt--;
+      while (cnt > 0 && toRoof(it)) cnt--;
+      if (it === T.diag) cnt++;
+      byKey.set(it, cnt);
+    });
+    if (T.diag) byKey.set(T.diag, byKey.get(T.diag) - 1);
+    byKey.forEach((cnt, it) => { for (let i = 0; i < cnt; i++) rest.push(it); });
+    const placed = T.layers.length || T.seats.length || T.roof.length || T.diag;
+    T.kg = [...T.layers.flatMap(L => L.piles), ...T.seats].reduce((s, q) => s + q.n * q.it.kg, 0) + (T.diag ? T.diag.kg : 0);
+    if (!placed) break;
+    trips.push(T);
+    left = rest;
+  }
+  return { trips, stuck: left };
+}
+const ZONE = { floor: 'flat on the floor', edge: 'on its edge, inside', seats: 'between the front seats', roof: 'on the roof', diag: 'inside, corner to corner on its edge', none: 'does not fit this car' };
+function whyNot(it, c) {
+  const [l, w] = it.dims, out = [];
+  if (l > c.fl - CM) out.push(`longer than the ${cm(c.fl)} cm floor`);
+  if (l > c.fl - CM && w > c.pw) out.push('too wide to go between the front seats');
+  if (l > c.pl - CM) out.push(`longer than the ${cm(c.pl)} cm to the dashboard`);
+  if (c.roof && !((l <= c.rl && w <= c.rw) || (w <= c.rl && l <= c.rw))) out.push(l > c.rl ? `longer than the ${cm(c.rl)} cm roof load` : 'too wide for the roof bars');
+  return out;
+}
+function carPlan(M) {
+  const p = M.p, c = p.car;
+  let pre = p.pre, items = cargo(M, pre), fell = [];
+  const bad = items.filter(it => it.pre && fitOf(it, c).zone === 'none');
+  if (bad.length) {
+    pre = Object.assign({}, pre);
+    bad.forEach(it => { if (it.pre === 'ladders') pre.ladders = false; if (it.pre === 'ribs') pre.ribs = false; if (it.pre === 'posts') pre.posts = false; fell.push(it); });
+    items = cargo(M, pre);
+  }
+  const plan = planTrips(items, c);
+  items.filter(it => it.fit.zone === 'none').forEach(it => { for (let i = 0; i < it.n; i++) plan.stuck.push(it); });
+  return Object.assign(plan, { items, fell, c });
+}
+const chip = (x, y, t, anchor) => { const w = t.length * 6.3 + 10, x0 = anchor === 'middle' ? x - w / 2 : x - 5; return `<rect x="${n1(x0)}" y="${n1(y - 12)}" width="${n1(w)}" height="16" rx="4" class="cptag"/><text x="${n1(x)}" y="${n1(y)}"${anchor === 'middle' ? ' text-anchor="middle"' : ''} class="cpl">${esc(t)}</text>`; };
+const runsOf = list => { const out = []; list.forEach(it => { const r = out[out.length - 1]; if (r && r.it === it) r.n++; else out.push({ it, n: 1 }); }); return out; };
+function drawTrip(T, c, W0) {
+  const Lc = Math.max(c.pl + 1450, c.fl + 2500), Wc = c.fw + 760, rear = 140;
+  const s = Math.min((W0 - 24) / Lc, 0.2), w = Lc * s + 24;
+  const X = x => 12 + (rear + x) * s, Y = (y, top) => top + (Wc - c.fw) / 2 * s + y * s;
+  let o = '';
+  const top = 26, h1 = Wc * s;
+  o += `<text x="12" y="16" class="lbm">Inside, seen from above, front of the car to the right</text>`;
+  o += `<rect x="12" y="${n1(top)}" width="${n1(Lc * s)}" height="${n1(h1)}" rx="${n1(Math.min(60, h1 / 3))}" class="carb"/>`;
+  o += SV.r(X(0), Y(0, top), c.fl * s, c.fw * s, 'carf');
+  const sx0 = X(c.fl), sx1 = X(Math.min(c.pl, c.fl + 620)), cy = top + h1 / 2, sw2 = c.pw * s / 2;
+  o += SV.r(sx0, top + 10, sx1 - sx0, cy - sw2 - top - 14, 'cars') + SV.r(sx0, cy + sw2 + 4, sx1 - sx0, top + h1 - cy - sw2 - 14, 'cars');
+  o += SV.l(X(c.pl), top + 12, X(c.pl), top + h1 - 12, 'cdash') + `<text x="${n1(X(c.pl) + 4)}" y="${n1(top + 22)}" class="lbm">dash</text>`;
+  let labs = '';
+  const notes = [];
+  const stacks = new Map();
+  T.layers.filter(L => !L.top).forEach(L => L.piles.forEach(q => { if (!stacks.has(q.at)) stacks.set(q.at, []); stacks.get(q.at).push(q); }));
+  stacks.forEach((qs, a) => {
+    const x = X(a.x), y = Y(a.y, top), ww = a.w * s, hh = a.h * s, lines = qs.map(q => `${q.n} × ${q.it.tag || lc1(q.it.name)}`);
+    const fr = qs[0].it.type === 'frame';
+    o += `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(ww)}" height="${n1(hh)}" class="${fr ? 'cpf' : 'cpb'}"/>`;
+    if (ww < 34 || hh < 12) return;
+    const tx = hh > 18 * lines.length ? lines.map((t, j) => (j ? 'on top: ' : '') + t) : [lines.join(' + ')];
+    tx.forEach((t, j) => { labs += chip(x + ww / 2, y + hh / 2 + 4 + (j - (tx.length - 1) / 2) * 18, t, 'middle'); });
+  });
+  const tp = T.layers.filter(L => L.top).flatMap(L => L.piles.map(q => q.at));
+  if (tp.length) {
+    const x0 = Math.min(...tp.map(a => a.x)), y0 = Math.min(...tp.map(a => a.y)), x1 = Math.max(...tp.map(a => a.x + a.w)), y1 = Math.max(...tp.map(a => a.y + a.h));
+    o += `<rect x="${n1(X(x0) - 3)}" y="${n1(Y(y0, top) - 3)}" width="${n1((x1 - x0) * s + 6)}" height="${n1((y1 - y0) * s + 6)}" class="cpt"/>`;
+  }
+  if (T.diag) { const it = T.diag, ang = Math.atan2(c.fw - CM, c.fl - CM), L0 = Math.min(it.dims[0], Math.hypot(c.fl, c.fw) - 40); o += `<line x1="${n1(X(c.fl / 2 - Math.cos(ang) * L0 / 2))}" y1="${n1(Y(c.fw / 2 + Math.sin(ang) * L0 / 2, top))}" x2="${n1(X(c.fl / 2 + Math.cos(ang) * L0 / 2))}" y2="${n1(Y(c.fw / 2 - Math.sin(ang) * L0 / 2, top))}" class="cpd"/>`; }
+  if (T.seats.length) {
+    const Lm = Math.max(...T.seats.map(q => q.it.dims[0])), bw = Math.min(c.pw, 160);
+    o += `<rect x="${n1(X(30))}" y="${n1(cy - bw * s / 2)}" width="${n1(Lm * s)}" height="${n1(bw * s)}" class="cps"/>`;
+    const t = listTxt(T.seats.map(q => `${q.n} × ${q.it.tag || lc1(q.it.name)}`)), tw = t.length * 6.3 + 10, xr = X(30) + Lm * s + 10;
+    if (tw + 10 < Lm * s) labs += chip(X(30) + Lm * s / 2, cy + 4, t, 'middle');
+    else if (xr + tw < w - 4) labs += chip(xr, cy + 4, t, 'start');
+    else notes.push(`Grey bar: ${t}, between the front seats.`);
+  }
+  o += labs;
+  if (tp.length) notes.push('Dashed outline: the battens lying on top of the boards.');
+  const svg = (ww, hh, body, label) => `<svg viewBox="0 0 ${n1(ww)} ${n1(hh)}" width="${n1(ww)}" height="${n1(hh)}" role="img" aria-label="${label}">${body}</svg>`;
+  let html = svg(w, top + h1 + 4, o, 'Loading plan inside the car');
+  if (notes.length) html += `<p class="tripn">${notes.map(esc).join('<br>')}</p>`;
+  if (T.roof.length) {
+    let r = `<rect x="12" y="4" width="${n1(c.rl * s)}" height="${n1(c.rw * s)}" class="carr"/>`;
+    T.roofPiles.forEach(q => { const a = q.at, x = 12 + a.x * s, y = 4 + a.y * s, ww = a.w * s, hh2 = a.h * s; r += `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(ww)}" height="${n1(hh2)}" class="${q.list[0].type === 'frame' ? 'cpf' : 'cpb'}"/>` + runsOf(q.list).map((rn, j) => chip(x + 10, y + 20 + j * 19, (j ? 'on top: ' : '') + (rn.n > 1 ? `${rn.n} × ` : '') + lc1(rn.it.name), 'start')).join(''); });
+    html += `<p class="tripn">On the roof bars, ${cm(c.rl)} × ${cm(c.rw)} cm usable, seen from above:</p>` + svg(Math.max(w * 0.4, c.rl * s + 24), c.rw * s + 10, r, 'Loading plan on the roof');
+  }
+  return html;
+}
+function renderCar(M) {
+  const p = M.p, c = p.car, R = carPlan(M);
+  M.car = R;
+  const row = it => {
+    const z = it.fit.zone, why = z === 'roof' || z === 'diag' || z === 'none' ? whyNot(it, c) : [];
+    const [l, w, h] = it.dims;
+    return `<tr class="${z === 'none' ? 'nofit' : ''}"><td>${esc(it.name)}${why.length ? `<div class="sm">${esc(listTxt(why))}</div>` : ''}</td><td class="n">${it.n}</td><td class="n">${cm(l)} × ${cm(w)} × ${cm(h)}</td><td class="n">${it.kg.toFixed(1)}</td><td>${esc(ZONE[z])}</td></tr>`;
+  };
+  $('#tb-car').innerHTML = R.items.map(row).join('');
+  const fellTxt = R.fell.length ? `<p class="warnp">${esc(listTxt(R.fell.map((it, i) => i ? lc1(it.name) : it.name)))} ${R.fell.length === 1 ? 'does' : 'do'} not fit this car, so ${R.fell.length === 1 ? 'its' : 'their'} parts travel loose and go together at the site.</p>` : '';
+  const host = $('#trips'), W0 = Math.max(300, Math.min(760, host.clientWidth || 640));
+  const list = T => {
+    const parts = [];
+    const fl = T.layers.filter(L => !L.top).flatMap(L => L.piles), tp = T.layers.filter(L => L.top).flatMap(L => L.piles);
+    const sum = arr => { const m = new Map(); arr.forEach(q => m.set(q.it, (m.get(q.it) || 0) + q.n)); return [...m].map(([it, n]) => `${n} × ${lc1(it.name)}`); };
+    if (fl.length) parts.push(`<li><b>On the floor:</b> ${esc(listTxt(sum(fl)))}</li>`);
+    if (tp.length) parts.push(`<li><b>On top:</b> ${esc(listTxt(sum(tp)))}</li>`);
+    if (T.diag) parts.push(`<li><b>Corner to corner on its edge:</b> ${esc(lc1(T.diag.name))}, with nothing else on the floor</li>`);
+    if (T.seats.length) parts.push(`<li><b>Between the front seats:</b> ${esc(listTxt(sum(T.seats)))}</li>`);
+    if (T.roof.length) parts.push(`<li><b>On the roof:</b> ${esc(listTxt(sum(T.roof)))}, ${T.roofKg.toFixed(0)} of ${c.rkg} kg</li>`);
+    return `<ul class="tripl">${parts.join('')}</ul>`;
+  };
+  const n = R.trips.length;
+  const k = R.stuck.length, head = k ? `${n ? `${n === 1 ? 'One trip' : `${n} trips`} for the rest, but ` : ''}${k} piece${k > 1 ? 's do' : ' does'} not fit this car at all.` : n === 1 ? 'Everything goes in one trip.' : `It takes ${n} trips.`;
+  $('#car-sum').textContent = head;
+  host.innerHTML = fellTxt + R.trips.map((T, i) => `<div class="trip"><h3>${n > 1 ? `Trip ${i + 1} of ${n}` : 'The one trip'}<span class="kg">${(T.kg + T.roofKg).toFixed(0)} kg</span></h3>${list(T)}<div class="tripsv">${drawTrip(T, c, W0)}</div></div>`).join('') + (R.stuck.length ? `<p class="warnp">Won't fit: ${esc(listTxt([...new Set(R.stuck)].map(it => lc1(it.name))))}. ${[...new Set(R.stuck)].some(it => it.type === 'stick') ? 'Have the shop cut them to length, or raise the longest roof load if you will let them overhang the bars.' : 'Raise the longest roof load if you will let them overhang the bars, or have them delivered.'}</p>` : '');
+}
+function syncCar(M) {
+  const c = M.p.car, pre = M.p.pre, val = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = v; };
+  val('#car-preset', c.preset);
+  CARF.forEach(([k]) => val('#car-' + k, cm(c[k])));
+  ROOFF.forEach(([k]) => val('#car-' + k, k === 'rkg' ? c[k] : cm(c[k])));
+  $('#car-roof').checked = c.roof;
+  $('#car-roofbox').hidden = !c.roof;
+  ['cut', 'posts', 'ladders', 'ribs'].forEach(k => { $('#pre-' + k).checked = pre[k]; });
+  $('#pre-posts').closest('label').hidden = !M.p.strip;
+  $('#pre-ladders').closest('label').hidden = !M.endBrace;
+  $('#pre-ribs').closest('label').hidden = !M.bearers.length;
+  ['posts', 'ladders', 'ribs'].forEach(k => { $('#pre-' + k).disabled = !pre.cut; });
+}
+function bindCar() {
+  $('#car-preset').addEventListener('change', e => { const v = e.target.value; if (CARS[v]) P.car = Object.assign({ preset: v }, CARS[v]); else P.car.preset = 'custom'; schedule(); });
+  [...CARF, ...ROOFF].forEach(([k]) => $('#car-' + k).addEventListener('change', e => {
+    const v = parseFloat(String(e.target.value).replace(',', '.'));
+    if (!isFinite(v)) { syncCar(M); return; }
+    P.car[k] = k === 'rkg' ? Math.round(v) : Math.round(v * 10); P.car.preset = 'custom'; schedule();
+  }));
+  $('#car-roof').addEventListener('change', e => { P.car.roof = e.target.checked; schedule(); });
+  ['cut', 'posts', 'ladders', 'ribs'].forEach(k => $('#pre-' + k).addEventListener('change', e => { P.pre[k] = e.target.checked; schedule(); }));
+}
+
+/* ---------- refresh ---------- */
+function refresh(first) {
+  sanitize(P);
+  save();
+  M = model(P);
+  const sh = SHEETS[P.sheet];
+  M.pack = packSheets(M.parts.filter(sheetKinds).map(q => ({ tag: q.tag, L: q.L, w: q.len, h: q.wid })), sh.L, sh.W, KS);
+  M.bars = packBars(batPieces(M), stockList(P, P.stock), KB);
+  M.screws = screwsOf(M);
+  M.hw = hardware(M);
+  renderHeader(M); syncPanel(M); renderPresets(); drawTape(); renderLevels(M); renderWarn(M); renderKey();
+  if (V3) {
+    try { V3.update(M, first, stageSel == null ? M.final : Math.min(stageSel, M.final)); } catch (e) { console.error(e); }
+    if (reView) { reView = false; V3.view(curView); }
+  }
+  renderStepper(); renderNotes(M);
+  $$('.dw').forEach(el => { el._w = Math.round(el.clientWidth); drawOne(el); });
+  renderCut(M); renderBuild(M); renderJoints(M); syncCar(M); renderCar(M);
+}
+let pend = false;
+function schedule() { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; refresh(false); }); }
+
+/* ---------- events ---------- */
+async function copyCut() {
+  const txt = cutText(M), msg = $('#copied'), ta = $('#cuttxt');
+  try { await navigator.clipboard.writeText(txt); msg.textContent = 'Copied. Paste it into a message or the store’s cutting form.'; ta.hidden = true; }
+  catch (e) { ta.hidden = false; ta.value = txt; ta.focus(); ta.select(); msg.textContent = 'Copying is blocked here: the text is selected below, press Ctrl+C or Cmd+C.'; }
+}
+function bind() {
+  $$('[data-view]').forEach(b => b.addEventListener('click', () => { pressView(b.dataset.view); if (V3) V3.view(b.dataset.view); }));
+  if (V3) V3.onManual(() => { $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', 'false')); });
+  const tg = (id, key, after) => $(id).addEventListener('click', () => { P[key] = !P[key]; save(); syncPanel(M); after(); });
+  tg('#t-dims', 'dims', () => V3 && V3.setDims(P.dims));
+  tg('#t-boxes', 'boxes', () => { if (P.boxes && stageSel != null) goStage(M.final); if (V3) V3.setBoxes(); });
+  tg('#t-person', 'showPerson', () => V3 && V3.setPerson(P.showPerson));
+  tg('#t-screws', 'screws', () => schedule());
+  $('#joints').addEventListener('click', e => {
+    const b = e.target.closest('[data-joint]'), f = b && JFOCUS[b.dataset.joint];
+    if (!f || !V3) return;
+    P.screws = true; stageSel = null; refresh(false);
+    $$('[data-view]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    V3.focusOn(f.pt, f.off);
+    $('#plan3d').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+  });
+  bindCar();
+  let carW = 0;
+  new ResizeObserver(() => { const w = Math.round($('#trips').clientWidth); if (M && Math.abs(w - carW) > 30) { carW = w; renderCar(M); } }).observe($('#trips'));
+  $('#seg-color').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; P.color = b.dataset.v; schedule(); });
+  $('#seg-side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === P.side) return; P.side = b.dataset.v; reView = true; schedule(); });
+  $('#seg-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === P.mode) return; P.mode = b.dataset.v; stageSel = null; schedule(); });
+  [['#in-Bd', 'Bd'], ['#in-Sd', 'Sd'], ['#in-y0', 'y0']].forEach(([id, k]) => $(id).addEventListener('input', e => { P[k] = Math.round(parseFloat(e.target.value) * 10); schedule(); }));
+  [['#in-W', 'W'], ['#in-D', 'D'], ['#in-H', 'H'], ['#in-tallTop', 'tallTop'], ['#in-person', 'person']].forEach(([id, k]) => $(id).addEventListener('change', e => {
+    const v = parseFloat(String(e.target.value).replace(',', '.'));
+    if (!isFinite(v)) { syncPanel(M); return; }
+    P[k] = Math.round(v * 10);
+    if (k === 'W' || k === 'D' || k === 'H') reView = true;
+    schedule();
+  }));
+  $('#in-mid').addEventListener('change', e => { P.midPost = e.target.checked; if (!P.midPost) P.tallBay = false; schedule(); });
+  $('#in-tall').addEventListener('change', e => { P.tallBay = e.target.checked; if (P.tallBay) P.midPost = true; schedule(); });
+  $('#in-xray').addEventListener('change', e => { P.xray = e.target.checked; schedule(); });
+  $('#in-endbr').addEventListener('change', e => { P.endBrace = e.target.checked; schedule(); });
+  $('#in-board').addEventListener('change', e => { P.board = e.target.value; P.sheet = BOARDS[P.board].sheet; schedule(); });
+  $('#in-T').addEventListener('change', e => { P.T = +e.target.value; schedule(); });
+  $('#in-b').addEventListener('change', e => { P.bat = e.target.value; schedule(); });
+  $('#in-sheet').addEventListener('change', e => { P.sheet = e.target.value; schedule(); });
+  $('#in-stock').addEventListener('change', e => { P.stock = e.target.value === 'mix' ? 'mix' : +e.target.value; schedule(); });
+  $('#reset').addEventListener('click', () => { P = sanitize(clone(DEF)); stageSel = null; pressView('iso'); reView = true; schedule(); });
+  $('#presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; P.levels = PRESETS[+b.dataset.i].levels.slice(); schedule(); });
+  $('#addlv').addEventListener('click', addLevel);
+  $('#lvls').addEventListener('change', e => { const el = e.target.closest('input'); if (!el) return; const v = parseFloat(String(el.value).replace(',', '.')); if (isFinite(v)) moveLevel(+el.dataset.i, Math.round(v * 10)); else schedule(); });
+  $('#lvls').addEventListener('click', e => { const b = e.target.closest('.x'); if (!b || P.levels.length < 2) return; P.levels.splice(+b.dataset.i, 1); schedule(); });
+  bindTape();
+  $('#st-r').addEventListener('input', e => goStage(+e.target.value));
+  $('#st-prev').addEventListener('click', () => goStage((stageSel == null ? M.final : stageSel) - 1));
+  $('#st-next').addEventListener('click', () => goStage((stageSel == null ? M.final : stageSel) + 1));
+  $('#steps').addEventListener('click', e => { const b = e.target.closest('[data-stage]'); if (!b) return; goStage(Math.min(+b.dataset.stage, M.final)); $('#plan3d').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' }); });
+  $('#copy').addEventListener('click', copyCut);
+  $$('.dw').forEach(el => figObs.observe(el));
+  const tapeObs = new ResizeObserver(() => drawTape());
+  tapeObs.observe($('#tape'));
+  const themeObs = new MutationObserver(() => { if (V3) V3.theme(); });
+  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+  if (window.matchMedia) { const mq = window.matchMedia('(prefers-color-scheme: dark)'); const f = () => { if (V3) V3.theme(); }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); }
+}
+
+/* ---------- boot ---------- */
+try { V3 = View3D(); } catch (e) { console.error(e); V3 = null; }
+if (!V3) $('#nogl').hidden = false;
+bind();
+refresh(true);
+})();
+</script>
+</body>
+</html>
